@@ -102,7 +102,7 @@ def reminder(entry):
         where = (f"No log file yet. When there is something to record, create it with "
                  f"`python3 {SCRIPT} new --slug <english-slug> --title <title>`.")
     return (f"journal is active. After replying to each user message, update the log as "
-            f"{SKILL_MD} describes. {where} If you are writing a handoff document, add to it: "
+            f"{SKILL_MD} describes, including any section another skill added, kept by the comment at its top. {where} If you are writing a handoff document, add to it: "
             f"trigger the journal skill in the new session and continue the log at {log or '<log path>'}.")
 
 

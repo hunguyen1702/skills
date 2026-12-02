@@ -37,7 +37,7 @@ export function reminder(entry: Entry): string {
 		? `Log: ${entry.log}.`
 		: `No log file yet. When there is something to record, create it with \`python3 ${script} new --slug <english-slug> --title <title>\`.`;
 	return (
-		`journal is active. After replying to each user message, update the log as ${skillMd} describes. ${where} ` +
+		`journal is active. After replying to each user message, update the log as ${skillMd} describes, including any section another skill added, kept by the comment at its top. ${where} ` +
 		"If you are writing a handoff document, add to it: trigger the journal skill in the new " +
 		`session and continue the log at ${entry.log ?? "<log path>"}.`
 	);

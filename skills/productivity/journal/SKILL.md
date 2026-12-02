@@ -32,7 +32,7 @@ Record only what bears on the user's questions, problems, and decisions. Leave o
 
 ## Log template
 
-`<script> new` creates the file from the block below; that block is the only copy of the template. Write the log in the language of the conversation and keep it to these sections:
+`<script> new` creates the file from the block below; that block is the only copy of the template. Write the log in the language of the conversation. These are its base sections; another skill may add more (see below):
 
 ```markdown
 # Session Notes: {title}
@@ -56,7 +56,7 @@ Record only what bears on the user's questions, problems, and decisions. Leave o
 
 Keep comparison tables as tables. Edit the existing file in place; never rewrite it from memory, which loses entries.
 
-Another skill may add a section outside the template. Such a section opens with a comment saying how to keep it; follow that comment each turn.
+Another skill may add a section outside the template, such as the decision map of the "shape" skill. Such a section opens with a comment saying how to keep it. Each turn, update every such section in the log by its comment, as you do the base sections. When the skill that owns a section requires it and the section is missing, add it.
 
 ## Handoff
 
