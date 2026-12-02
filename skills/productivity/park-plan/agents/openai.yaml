@@ -1,5 +1,0 @@
-interface:
-  display_name: "Park Plan"
-  short_description: "Park an unfinished plan as a todo ticket"
-policy:
-  allow_implicit_invocation: false

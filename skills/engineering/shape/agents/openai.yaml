@@ -1,5 +1,5 @@
 interface:
   display_name: "Shape"
-  short_description: "Plan a change into agreed decisions ready for a spec"
+  short_description: "Frame and size a request, then plan it as a quick change, a spec, or a roadmap"
 policy:
   allow_implicit_invocation: false

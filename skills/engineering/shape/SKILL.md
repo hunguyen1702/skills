@@ -1,15 +1,28 @@
 ---
 name: shape
-description: Shape a feature, change, or loose idea into agreed decisions ready for a spec, through rounds of grilling on problem, goal, scope, and design, logged as a decision map that carries the plan across sessions. Replaces grill-with-docs and wayfinder.
-argument-hint: "[<idea> | <journal log path>]"
+description: Shape a request or a plan issue into agreed decisions. It frames the work, sizes it, then takes the quick-change, spec, or roadmap branch, and keeps the plan in an issue so a new session can resume.
+argument-hint: "<request | plan, phase, or blocker issue>"
 disable-model-invocation: true
 ---
 
 # Shape
 
-Turn a request into decisions the user has agreed, complete enough to write a spec from. Load the "grilling" skill and run its rounds, and load the "domain-modeling" skill so terms and ADRs are captured as they settle. This skill adds where to aim the questions, which decisions to settle, how to log them, and when planning is done. Business and technical questions share one design tree.
+Turn a request into decisions the user has agreed, sized to the work: a quick change, a spec, or a roadmap of phases. Load the "grilling" skill and run its rounds, and load the "domain-modeling" skill so terms and ADRs are captured as they settle. This skill adds where to aim the questions, how to size the plan, how to log it, and when planning is done. Business and technical questions share one design tree.
 
-Given a journal log path, continue that plan: load the "journal" skill with the path, then resume from the log's decision map and Open Questions.
+The issue tracker and its labels should have been provided to you. If not, tell the user to run the "setup-hungnguyen-skills" skill and stop.
+
+## Start
+
+Given a request, load the "journal" skill and start at Frame.
+
+Given an issue, read it and its labels, then follow the row for its label. When the label is none of these, treat the issue body as the request.
+
+| Label | Do |
+|---|---|
+| `plan` | Resume from its checkpoint. Read `references/checkpoint.md`. |
+| `plan:roadmap` | Shape the first phase that is not refined and has no open blocker. Read `references/roadmap.md`. |
+| `plan:phase` | Shape that phase, choosing only the spec or quick-change branch at Size. Read `references/roadmap.md`. |
+| `plan:scout`, `plan:probe` | Resolve the blocker. Read `references/checkpoint.md`. |
 
 ## Glossary
 
@@ -17,75 +30,68 @@ Given a journal log path, continue that plan: load the "journal" skill with the 
 
 **Goal**: the outcome that marks success, with criteria a test or demo can check. _Avoid_: destination.
 
-**Scope**: what the goal needs (in), what it does not (out), and what waits for later work (deferred).
+**Outcome**: a result that can be reviewed, tested, and merged on its own without breaking the other outcomes.
+
+**Scope**: what the goal needs (in), what it does not (out), and what waits for later work (deferred). Out and deferred may be empty.
+
+**Frame**: the decisions that say what the work is, not how to do it: problem, goal with acceptance criteria, scope, and every outcome the request implies.
 
 **Decision**: an answer the user settled. A fact is not a decision: find facts yourself.
-
-**Left decision**: a decision the user agreed to hand to implementation. It is settled, and the spec lists it as the implementer's to make.
 
 **Blocked question**: an open question whose wording holds for every possible answer to the question it depends on. Only its answer waits.
 
 **Fog**: an area you know must be decided but cannot yet phrase, because the question's wording changes with the answer to an open question. Test: if writing the question forces you to assume an answer still open, it is fog. Writing it as a question anyway settles that answer silently.
 
-**Branch**: an open question that either has fog depending on it, or needs work outside the conversation (a prototype the user must try, a run on a real host, a person to ask). Research is not a branch: a subagent does it within the session.
+**Blocker**: an open question that needs work outside this session: a heavy scout or a probe. It becomes a ticket (see Research).
 
-## Aim the questions
+## Frame
 
-Settle in this priority: problem, goal, scope, then the solution (behaviour, contracts, technical design). It is a priority, not a sequence of phases: check a technical fact early when it decides whether the goal is feasible, and move scope when a new constraint turns up. When the request already states problem, goal, and scope, confirm them in one round instead of asking again.
+Grill problem, goal, scope, and outcomes first. Ask the first round wide, whatever the request's wording (migrate, rewrite) suggests, and settle no seam, adapter, or interface yet. When the request already states problem, goal, and scope, confirm them in one round instead of asking again.
 
-Before going deep on the solution, compare the codebase today with the goal: what exists and can be reused, what must change, what is new, and what conflicts with an ADR. Use a subagent for the survey, or survey yourself when you cannot start one. The gap and its risk set how much design the plan needs. A small gap that touches data integrity, security, or concurrency still needs depth.
+The frame is settled when all of these hold:
 
-When the goal holds several outcomes that can each be verified on its own, ask the user whether to split them into separate specs.
+- Every acceptance criterion can be checked.
+- Every scope item raised is placed in, out, or deferred.
+- Every outcome has a name.
+- The latest answers revealed no new outcome or scope item.
 
-## Settle or leave
+Check a technical fact early when it decides whether the goal is feasible. Compare the codebase with the goal: what exists and can be reused, what must change, what is new, and what conflicts with an ADR. Use a subagent for the survey, or survey yourself when you cannot start one.
 
-Load the "design-contracts" skill. Before a candidate question enters the frontier, judge whether it is a settle-now or a leavable decision, as that skill defines them. A leavable one becomes a proposed left decision, shown in the convergence round, not a question for now.
+## Research
 
-Run the Design It Twice comparison from "codebase-design" only when the user asks for it.
+Scout and probe follow one rule at every step, so research results never flood this session.
 
-## Log the decision map
+- Quick lookups (read a few files, grep the repo) go to a subagent with a fresh context window. It writes its notes to a file and returns only the answer, its confidence, and the file path. Open the file only when a decision needs the detail. Without subagents, do the lookup inline and keep only the answer.
+- A heavy scout (many sources outside the repo) or a probe (run code, or the user must try something) becomes a blocker ticket. Read `references/checkpoint.md` for how. Keep asking the questions it does not block.
 
-Load the "journal" skill. Once the first decision settles, add a `## Decision Map` section to the log after `## Decisions`, starting with the comment below. The comment carries the rules, so "to-spec", "review-spec", and a later session can read the map without this skill:
+## Size
 
-````markdown
-## Decision Map
+Run when the frame is settled, and again whenever a new outcome or scope item appears. Never size on the number of grilling rounds.
 
-<!-- Kept by the "shape" skill. One node per settled decision: ID["type: what was settled"]. Declare nodes first, then edges A --> B where B builds on A. Reshape freely; dropped and superseded decisions stay out. Spec section per type: goal = Problem Statement and Solution; scope = Solution and Out of Scope; requirement = User Stories; business, contract, technical = Implementation Decisions; testing = Testing Decisions; left = decisions left to implementation. -->
+Propose a branch in the grilling question format, with what follows from each option, and let the user choose. Recommend **roadmap** when at least one signal holds:
 
-```mermaid
-flowchart TD
-  G1["goal: ..."]
-  R1["requirement: ..."]
-  G1 --> R1
-```
-````
+1. The outcomes split into two or more phases by the phase-boundary rule below.
+2. The request builds or remakes a whole product, app, or service (new app, migrate, rewrite, redesign, "2.0").
+3. The gap touches three or more services, apps, or feature areas.
+4. You cannot write 2 to 5 acceptance criteria for the whole request.
 
-- One node per settled decision, left decisions included. The label says what was settled in a few words, quoted so brackets and colons do not break the syntax. The rationale stays in the log's Decisions.
-- Types: `goal`, `scope` (out and deferred items too), `requirement` (behaviour a user or caller sees), `business` (a domain rule or invariant), `contract` (agreed behaviour at a seam), `technical`, `testing` (a seam the tests run at), `left`.
-- Draw `A --> B` when B was decided on the basis of A.
-- Reshape after each round: merge, split, relabel, and rewire nodes so the map shows the plan as it stands, not the order it was settled in. Keep the ID of every node that survives.
-- Dropped and superseded decisions stay out of the map; the journal keeps their history.
+Recommend **quick** when there is one outcome, no change to a seam that several modules use, and no decision still waits on the user. Recommend **spec** otherwise. Do not count outcomes: a spec with two outcomes is normal.
 
-Open questions stay in the log's Open Questions: a blocked question with `← depends on <node or question>`, fog tagged `[fog]` with what it depends on, a branch tagged `[branch]`.
+**Phase-boundary rule**: Group the outcomes into phases by the decisions they still need:
+
+- Outcomes that need the same unsettled decision go in one phase.
+- A decision most phases need goes to a foundation phase that blocks them.
+- Split two groups only when each can be verified on its own.
+- A phase is final when any further split would cut an unsettled decision across two phases, or leave a part that cannot be verified alone.
+
+Then follow the chosen branch:
+
+- **quick**: read `../quick-change/SKILL.md` and follow it in this session, with the frame's acceptance criteria as its criteria. It is user-invoked, so read the file instead of loading it as a skill.
+- **spec**: read `references/spec.md`.
+- **roadmap**: read `references/roadmap.md`.
+
+When the issue is a `plan:phase` ticket, offer only quick and spec.
 
 ## Checkpoint
 
-Run a checkpoint after the first breadth-first round, and again after each branch resolves. Sort every open question into frontier, blocked, fog, or branch, and turn into questions any fog that the latest answers let you phrase.
-
-- No branch: keep grilling in this session to the end.
-- A branch: propose working it in its own session. The user clears the context and invokes this skill with the log path. The user decides.
-
-## Converge
-
-Planning is done when all of these hold:
-
-- Problem, goal, scope, and acceptance criteria are agreed.
-- One feasible solution meets the requirements.
-- Every settle-now decision is settled.
-- Contracts are settled, as "design-contracts" defines it. Sketch the slices from the requirements to find the seams that more than one slice uses.
-- The testing seams are proposed: the highest seams the tests can run at, existing ones before new ones, as few as possible.
-- No open question or fog would leave the implementation unsafe or unverifiable.
-
-This replaces the grilling stop of an empty frontier: leavable questions stay unasked. Then run a convergence round in the grilling format: the goal and scope as agreed, the testing seams, and every decision you propose to leave to implementation, each of which the user may pull back into the tree. Say that confirming the round agrees the seams, which no later skill asks about again, and starts the spec. Log each confirmed seam as a `testing` node.
-
-The user's agreement to an ordinary round settles that round's questions only. When the user answers the convergence round with input that reshapes the tree, as "grilling" describes, the round is not confirmed: reshape the map, keep grilling, and run a fresh convergence round once the conditions above hold again. When the user confirms the convergence round, load the "to-spec" skill.
+Create the plan issue at the first checkpoint, and rewrite it at each later one. A checkpoint is due when the frontier holds only blocked questions, when a branch ends, and when the user stops early. Read `references/checkpoint.md` for the body and the rules.
