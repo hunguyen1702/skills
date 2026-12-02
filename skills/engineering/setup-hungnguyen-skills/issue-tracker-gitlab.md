@@ -22,13 +22,13 @@ Create a GitLab issue.
 
 Run `glab issue view <number> --comments`.
 
-## Wayfinding operations
+## Planning operations
 
-Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
+Used by `/shape`. A **plan issue** holds one plan; **blocker** and **phase** tickets are its children.
 
-- **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `glab issue create --label wayfinder:map`. (On GitLab tiers with native epics, an epic may hold the map instead; a labelled issue works everywhere.)
-- **Child ticket**: an issue carrying `Part of #<map>` at the top of its description and labels `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`). Once claimed, the ticket is assigned to the driving dev.
-- **Blocking**: GitLab's **native blocking link**, the canonical, UI-visible representation. Add it with the `/blocked_by #<n>` quick action, posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native blocking links are a Premium/Ultimate feature; on the free tier (or where unavailable) fall back to a `Blocked by: #<n>, #<n>` line at the top of the description. A ticket is unblocked when every blocker is closed.
-- **Frontier query**: `glab issue list -F json` scoped to the map's children, drop any with an open blocker: a native `blocked_by` link to an open issue (`glab api projects/:id/issues/:iid/links`), or an open issue in the `Blocked by` line, or an assignee; first in map order wins.
-- **Claim**: `glab issue update <n> --assignee @me`, the session's first write.
-- **Resolve**: `glab issue note <n> --message "<answer>"`, then `glab issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Labels**: `plan`, `plan:roadmap`, `plan:phase`, `plan:scout`, `plan:probe`. Create each on first use (`glab label create --name <name>`); they are not part of the six standard labels.
+- **Plan issue**: `glab issue create --label plan`. Rewrite the whole body at each checkpoint with `glab issue update <n> --description "$(cat <file>)"`. Swap labels with `--label` / `--unlabel`.
+- **Child ticket**: an issue carrying `Part of #<plan>` at the top of its description, with the label for its kind.
+- **Blocking**: GitLab's **native blocking link**, posted as a note (`glab issue note <blocked> --message "/blocked_by #<blocker>"`). It needs Premium/Ultimate; otherwise fall back to a `Blocked by: #<n>, #<n>` line at the top of the description.
+- **Open blockers of a plan**: `glab issue list -F json` for the labels `plan:scout` and `plan:probe`, keeping the issues whose description starts with `Part of #<plan>` and that are open.
+- **Resolve a blocker**: `glab issue note <n> --message "<result>"`, then `glab issue close <n>`.

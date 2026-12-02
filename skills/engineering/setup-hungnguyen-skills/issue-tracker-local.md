@@ -18,13 +18,12 @@ Create a new file under `.scratch/<feature-slug>/` (creating the directory if ne
 
 Read the file at the referenced path. The user will normally pass the path or the issue number directly.
 
-## Wayfinding operations
+## Planning operations
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+Used by `/shape`. A **plan** is a file with one file per blocker or phase.
 
-- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
+- **Plan issue**: `.scratch/<plan>/plan.md`. Rewrite the whole file at each checkpoint. A `Labels:` line near the top holds `plan`, `plan:roadmap`, or the matching label.
+- **Child ticket**: `.scratch/<plan>/issues/NN-<slug>.md`, numbered from `01`, with a `Labels:` line (`plan:phase`, `plan:scout`, `plan:probe`) and a `Status:` line (`open`/`resolved`).
 - **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
-- **Claim**: set `Status: claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+- **Open blockers of a plan**: scan `.scratch/<plan>/issues/` for files labelled `plan:scout` or `plan:probe` whose status is `open`.
+- **Resolve a blocker**: append the result under an `## Answer` heading, then set `Status: resolved`.
