@@ -38,11 +38,11 @@ The journal keeps the working decision map. On resume, when the log file exists 
 
 ## Create a blocker
 
-Make a ticket with the label `plan:scout` or `plan:probe`, as a sub-issue of the plan issue, blocking the questions it gates. The body holds the question, why its answer matters to the plan, and what a finished answer looks like. Keep grilling the questions it does not block. Checkpoint and end the session only when the frontier holds nothing but blocked questions.
+Make a ticket with the label `plan:scout` or `plan:probe`, as a sub-issue of the plan issue, blocking the questions it gates. The body holds the question, why its answer matters to the plan, and what a finished answer looks like. Tag the questions it gates as blocked in the journal's Open Questions, then close the round as `SKILL.md` describes.
 
 ## Resolve a blocker
 
-Given a `plan:probe` ticket, run the probe, or guide the user through it when they must try it. Given a `plan:scout` ticket, resolve every open scout of the same plan in parallel with subagents, each with a fresh context window; without subagents, resolve them one by one. Write each result into its ticket as a comment, then close the ticket. A result is the answer, its confidence, and its sources.
+This runs only in a session started on the blocker ticket itself, never in the session shaping its plan. Given a `plan:probe` ticket, load the "probe" skill and run the probe, or guide the user through it when they must try it. Given a `plan:scout` ticket, resolve every open scout of the same plan in parallel with subagents, each with a fresh context window; without subagents, resolve them one by one. Write each result into its ticket as a comment, then close the ticket. A result is the answer, its confidence, and its sources.
 
 ## Resume
 

@@ -16,7 +16,7 @@ Run the Design It Twice comparison from "codebase-design" only when the user ask
 
 ## Log the decision map
 
-Once the first decision settles, add a `## Decision Map` section to the journal log after `## Decisions`, starting with the comment below. The comment carries the rules, so "to-spec", "review-spec", and a later session can read the map without this skill:
+When you close the round in which the first decision settles, add a `## Decision Map` section to the journal log after `## Decisions`, starting with the comment below. The comment carries the rules, so "to-spec", "review-spec", and a later session can read the map without this skill:
 
 ````markdown
 ## Decision Map
@@ -34,7 +34,7 @@ flowchart TD
 - One node per settled decision, left decisions included. The label says what was settled in a few words, quoted so brackets and colons do not break the syntax. The rationale stays in the log's Decisions.
 - Types: `goal`, `scope` (out and deferred items too), `requirement` (behaviour a user or caller sees), `business` (a domain rule or invariant), `contract` (agreed behaviour at a seam), `technical`, `testing` (a seam the tests run at), `left`.
 - Draw `A --> B` when B was decided on the basis of A.
-- Reshape after each round: merge, split, relabel, and rewire nodes so the map shows the plan as it stands, not the order it was settled in. Keep the ID of every node that survives.
+- Reshape when you close each round: merge, split, relabel, and rewire nodes so the map shows the plan as it stands, not the order it was settled in. Keep the ID of every node that survives.
 - Dropped and superseded decisions stay out of the map; the journal keeps their history.
 
 Open questions stay in the log's Open Questions: a blocked question with `← depends on <node or question>`, fog tagged `[fog]` with what it depends on, a blocker tagged `[blocker]`.

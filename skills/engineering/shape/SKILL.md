@@ -62,7 +62,7 @@ Check a technical fact early when it decides whether the goal is feasible. Compa
 Scout and probe follow one rule at every step, so research results never flood this session.
 
 - Quick lookups (read a few files, grep the repo) go to a subagent with a fresh context window. It writes its notes to a file and returns only the answer, its confidence, and the file path. Open the file only when a decision needs the detail. Without subagents, do the lookup inline and keep only the answer.
-- A heavy scout (many sources outside the repo) or a probe (run code, or the user must try something) becomes a blocker ticket. Read `references/checkpoint.md` for how. Keep asking the questions it does not block.
+- A heavy scout (many sources outside the repo) or a probe (run code, or the user must try something) becomes a blocker ticket. Read `references/checkpoint.md` for how. When the user agrees to one, or asks you to run it ("probe it", "scout this"), create the ticket in this session and leave the work itself to the session that resolves the blocker. That session runs it with a clean context, and this plan keeps one record of what waits on it. Then close the round.
 
 ## Size
 
@@ -92,6 +92,18 @@ Then follow the chosen branch:
 
 When the issue is a `plan:phase` ticket, offer only quick and spec.
 
+## Close every round
+
+After each user answer, and after you create a blocker, close the round before you ask, research, or run anything else. The rules below sit apart from the questions, so a long session drops them unless each round ends here. Done when every item holds:
+
+1. The journal log records the answers, and each settled item has moved out of Open Questions.
+2. On the spec branch, the log's Decision Map shows every decision settled so far (see `references/spec.md`).
+3. Every open question is tagged as answerable now, blocked by a named question or blocker, or fog.
+4. You have picked the next move from the frontier:
+   - At least one question is answerable now: ask the next round.
+   - Every open question is blocked: checkpoint, give the user the command for each open blocker (`/shape <blocker>`), and end the session.
+   - The branch's convergence conditions hold: run the convergence round.
+
 ## Checkpoint
 
-Create the plan issue at the first checkpoint, and rewrite it at each later one. A checkpoint is due when the frontier holds only blocked questions, when a branch ends, and when the user stops early. Read `references/checkpoint.md` for the body and the rules.
+Create the plan issue at the first checkpoint, and rewrite it at each later one. A checkpoint is due when the frontier holds only blocked questions, when a branch ends, and when the user stops early. When shaping a phase, the phase ticket is the plan issue: rewrite its checkpoint sections and keep its boundary and acceptance evidence. Read `references/checkpoint.md` for the body and the rules.
