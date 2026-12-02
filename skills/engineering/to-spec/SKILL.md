@@ -15,7 +15,7 @@ When a journal log of this plan has a `## Decision Map`, the map is the checklis
 
 2. Settle the seams the tests will run at, because "tdd" treats the seams in the spec as agreed and does not ask during implementation. When the conversation or the decision map's `testing` nodes already agree them, use those as they are. Otherwise propose them, preferring existing seams to new ones, the highest seam possible, and as few as possible (ideally one), and confirm them with the user in one question. Done when every seam in the spec is one the user agreed.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it to the project issue tracker. When the "shape" skill gave you a plan issue or a phase ticket, write the spec into that issue instead of creating a new one, and keep its `plan` labels. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 4. Load the "review-spec" skill to check the published spec against the plan.
 
