@@ -1,23 +1,19 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: synthesis of what you've already discussed, asking only for testing seams the discussion left unagreed. Use when the user asks for a spec from the discussion, or when the shape skill's convergence round is confirmed. Not for planning that is still open, or for breaking a spec into tickets."
+description: "Turn the current conversation into a spec and publish it to the project issue tracker: synthesis of what you've already discussed, asking only for testing seams the discussion left unagreed. Use when the user asks for a spec from the discussion, or when a planning skill hands its converged plan over. Not for planning that is still open, or for breaking a spec into tickets."
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Synthesize what you already know instead of interviewing the user; the one question allowed is the testing seams in step 2.
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run the "setup-hungnguyen-skills" skill.
 
-When a journal log of this plan has a `## Decision Map`, the map is the checklist of what the spec must carry. Its comment says which spec section each node type belongs in. Done when every node appears in its section, and every `left` node in the list of decisions left to implementation.
-
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+1. Gather every decision the session settled, from everything it holds: the messages exchanged, the files and issues read, the journal log (its Decisions and Key Findings, not only any short index of them), and the parent issue the work belongs to. Where a decision was later replaced, keep only the latest. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching. Done when you hold one list of the settled decisions, each with its reason.
 
-2. Settle the seams the tests will run at, because "tdd" treats the seams in the spec as agreed and does not ask during implementation. When the conversation or the decision map's `testing` nodes already agree them, use those as they are. Otherwise propose them, preferring existing seams to new ones, the highest seam possible, and as few as possible (ideally one), and confirm them with the user in one question. Done when every seam in the spec is one the user agreed.
+2. Settle the seams the tests will run at, because "tdd" treats the seams in the spec as agreed and does not ask during implementation. When the session already agreed them, use those as they are. Otherwise propose them as the "tdd" skill says to choose them, and confirm them with the user in one question. Done when every seam in the spec is one the user agreed.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. When the "shape" skill gave you a plan issue or a phase ticket, write the spec into that issue instead of creating a new one, and keep its `plan` labels. Apply the `ready-for-agent` triage label - no need for additional triage.
-
-4. Load the "review-spec" skill to check the published spec against the plan.
+3. Write the spec using the template below. Before publishing, check it against the list from step 1: every decision appears in the section it belongs to, and no part of the spec contradicts a decision or another part. Fix what the check finds. Then publish it to the project issue tracker as its own issue, a sub-issue of the parent issue when you were given one, and apply the `ready-for-agent` triage label - no need for additional triage. Done when the spec is published and every decision on the list is in it.
 
 <spec-template>
 
@@ -52,7 +48,7 @@ A list of implementation decisions that were made. This can include:
 - Schema changes
 - API contracts
 - Specific interactions
-- Contracts at seams that more than one slice or module relies on: failure semantics, and what each caller can count on afterwards
+- What more than one part of the work relies on (data, interfaces, code layout, module boundaries): its owner, its failure semantics, and what each caller can count on afterwards
 - Which module owns each domain invariant, and how it is enforced
 - Decisions deliberately left to implementation, so the implementer knows they are theirs to make
 
