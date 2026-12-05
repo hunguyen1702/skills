@@ -35,7 +35,7 @@ Load the "tdd" skill wherever the change can be built test-first. A seam the exi
 
 Load the "codebase-design" skill only when the change adds a module or changes a module's interface.
 
-When the change outgrows a quick change, because it alters a seam that several modules rely on or needs a decision the user has not made, stop and tell the user why. Suggest planning it with the "shape" and "to-spec" skills, and ask whether to go on as a quick change. Stop when they decline.
+When the change outgrows a quick change, because its blast radius (as "lean-change" defines it) reaches beyond the criteria or it needs a decision the user has not made, stop and tell the user why. Suggest planning it first, and ask whether to go on as a quick change. Stop when they decline.
 
 Run typechecking and single test files regularly, and the full test suite once at the end. Then load the "commit-changes" skill and commit to the branch.
 

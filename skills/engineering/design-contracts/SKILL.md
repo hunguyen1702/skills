@@ -1,11 +1,11 @@
 ---
 name: design-contracts
-description: Vocabulary for settling contracts while planning work - what a module guarantees and how it fails, which module owns each domain invariant, the classes of bad case, which decisions to settle now versus leave to implementation, and when contracts count as settled. Use when a plan or spec must fix the behaviour of a seam that more than one slice or module relies on, or decide which planning questions to settle now. Not for changes inside one module, refactoring, or judging a module's shape.
+description: Vocabulary for settling contracts while planning work - what a module guarantees and how it fails, which module owns each domain invariant, the classes of bad case, which decisions to settle now versus leave to implementation, and when contracts count as settled. Use when a plan or spec must fix the behaviour of something more than one part of the planned work relies on, or decide which planning questions to settle now. Not for changes inside one module, refactoring, or judging a module's shape.
 ---
 
 # Design Contracts
 
-A plan settles the contracts that separately built slices rely on, and leaves every other design decision to implementation. This builds on the vocabulary of the "codebase-design" skill: **module**, **interface**, **seam**, **adapter**, **depth**. A contract only makes sense once you know where its seam sits, so load the "codebase-design" skill whenever the module or seam in question is still unclear.
+A plan settles the contracts that separately built parts of the planned work rely on, and leaves every other design decision to implementation. A **part** is an outcome or ticket of the plan being shaped now, never a later phase or a future plan. This builds on the vocabulary of the "codebase-design" skill: **module**, **interface**, **seam**, **adapter**, **depth**. A contract only makes sense once you know where its seam sits, so load the "codebase-design" skill whenever the module or seam in question is still unclear.
 
 ## Glossary
 
@@ -37,27 +37,28 @@ Most cases land in the first two classes, which keeps preconditions few.
 
 ## Settle now or leave
 
-**Settle-now decision**: a decision whose wrong answer, found during implementation, would force rework outside the module being built, or change what a user or another slice was promised. Planning settles it, whether it is about business rules or technical design.
+**Settle-now decision**: a decision whose wrong answer, found during implementation, would force rework outside the module being built, or change what a user or another part was promised. Planning settles it, whether it is about business rules or technical design.
 
-**Leavable decision**: a decision whose wrong answer the implementer can fix inside one module, without changing anything another slice or a user relies on. TDD and refactoring settle it.
+**Leavable decision**: a decision whose wrong answer the implementer can fix inside one module, without changing anything another part or a user relies on. TDD and refactoring settle it.
 
 **Enforcement** of an owned invariant is a settle-now decision only when the mechanism is expensive to reverse (a database constraint, a transaction boundary). The other mechanisms (types, encapsulation, assertions, tests) are leavable.
 
 ## Settled contracts
 
-**Settled contract**: a contract whose parts are all agreed, each either decided or explicitly left to implementation. It is written in prose, without code, so a spec can carry it. Its parts:
+**Settled contract**: a contract whose elements are all agreed, each either decided or explicitly left to implementation. It is written in prose, without code, so a spec can carry it. Its elements:
 
-- The seam, and the modules that rely on it.
+- What is shared (data, an interface, a layout, a boundary), its owner, and the parts that rely on it.
 - Its guarantees: postconditions and observable invariants.
 - Its failure semantics.
 - The owner of each domain invariant it touches, and how the owner enforces it.
 - The decisions left to implementation.
 
-**Contracts settled**: the state of a plan in which no planned slice forces its implementer to decide a contract that another slice also relies on. Every seam that more than one slice uses has a settled contract. A seam that only one slice uses needs none, because its implementer can change it without touching another slice.
+**Contracts settled**: the state of a plan in which no part forces its implementer to decide a contract that another part also relies on. Everything more than one part relies on (data, an interface, the code layout, a module boundary) has a settled contract. What only one part uses needs none, because its implementer can change it without touching another part.
 
 ## Rejected framings
 
 - **A contract as a long precondition list** (classic Design by Contract): pushes checks onto every caller and makes the module shallow. Let the module handle the case and report it through failure semantics.
 - **Contract-first as writing an interface type or port first**: a contract is agreed behaviour, and a plain function has one too. A port still needs two adapters to be a real seam.
 - **Internal invariants in the contract**: leads tests to verify past the interface.
-- **Settling every contract up front**: horizontal slicing moved into design. Settle only the shared seams.
+- **Settling every contract up front**: horizontal slicing moved into design. Settle only what parts share.
+- **Settling for later phases**: "a later phase may reuse it" does not make a contract shared. Only parts of the plan being shaped count.
