@@ -26,9 +26,9 @@ With no log to continue, judge whether the conversation already holds something 
 
 ## Every turn while logging is on
 
-Reply to the user first. Then update the log with what this turn settled: the user's message, your reply, and any question the user has not answered yet. Skip the update when the turn added nothing worth recording.
+Reply to the user first. Then update the log with what this turn settled: the findings, the decisions, and any question the user has not answered yet. Record the substance, not a transcript of the exchange. Skip the update when the turn added nothing worth recording.
 
-Record only what bears on the user's questions, problems, and decisions. Leave out what a model could infer again by reading the code or the repo. A session may have few or no decisions, as when debugging or learning; then the findings carry the log.
+Record only what bears on the user's questions, problems, and decisions. Leave out what a model could infer again by reading the code or the repo. Each entry stands on its own: write what was settled, not a pointer such as "as in Q6", so a reader of one entry needs no other. A session may have few or no decisions, as when debugging or learning; then the findings carry the log.
 
 ## Log template
 
@@ -54,10 +54,6 @@ Record only what bears on the user's questions, problems, and decisions. Leave o
 - **Open Questions**: what the user is still weighing or has not resolved yet, with the options on the table. Move an item to Decisions or Key Findings once it is settled.
 - **References**: code paths, documents, URLs, and commit hashes the findings and decisions cite.
 
-Keep comparison tables as tables. Edit the existing file in place; never rewrite it from memory, which loses entries.
+Keep comparison tables as tables. Edit the existing file in place with your file-edit capability, not a script, so each change stays visible to the user; never rewrite it from memory, which loses entries.
 
-Another skill may add a section outside the template, such as the decision map of the "shape" skill. Such a section opens with a comment saying how to keep it. Each turn, update every such section in the log by its comment, as you do the base sections. When the skill that owns a section requires it and the section is missing, add it.
-
-## Handoff
-
-When you write a handoff document while logging is on, add to it the log path and an instruction for the next session to trigger the journal skill and continue that log.
+Another skill may add a section outside the template, such as a decision map. Such a section opens with a comment saying how to keep it. Each turn, update every such section in the log by its comment, as you do the base sections. When the skill that owns a section requires it and the section is missing, add it.
