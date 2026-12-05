@@ -1,5 +1,5 @@
 interface:
   display_name: "Shape"
-  short_description: "Frame and size a request, then plan it as a quick change, a spec, or a roadmap"
+  short_description: "Frame a request and route it to a roadmap or a spec"
 policy:
   allow_implicit_invocation: false

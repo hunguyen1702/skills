@@ -15,4 +15,6 @@ Redact any sensitive information, such as API keys, passwords, or personally ide
 
 If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
 
+When the session is planning with the "shape", "roadmap-breakdown", or "spec-design" skill, load the "checkpoint" skill and save a checkpoint first. The handoff then points to that checkpoint issue and the command that resumes it, and holds only what the checkpoint does not.
+
 When the conversation produced or used log files, such as a `journal` log in `.journal-log/`, debug logs, or test output saved to a file, reference each one by path. Write into the handoff document only what those logs do not already hold, so the next agent reads each fact from one source instead of two copies that can drift apart.
