@@ -21,7 +21,7 @@ Follow [REVIEW-LOOP.md](REVIEW-LOOP.md) on the ticket's branch, with the startin
 
 ## 3. Finish
 
-When the loop ended on its desired outcome, push the branch and open a PR ready for review against the base the ticket's branch started from, with a body written by the "pr" skill. Link the ticket so that merging the PR closes it.
+When the loop ended clean, push the branch and open a PR ready for review against the base the ticket's branch started from, with a body written by the "pr" skill. Link the ticket so that merging the PR closes it.
 
 When it ended any other way, open no PR. Report why it ended and the findings still open.
 

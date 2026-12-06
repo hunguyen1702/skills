@@ -8,7 +8,7 @@ Load the "loop" skill with:
 
 - **Desired outcome**: a review round leaves no finding with a fix verdict.
 - **Stop condition**: a finding is escalated, as the "handle-code-review-findings" skill defines it.
-- **Round limit**: the `--max-rounds` argument or the limit the user states in words, 3 by default.
+- **Round limit**: the `--max-rounds` argument or the limit the user states in words, 1 by default. Each round costs a full review in this session's context, so one review followed by its fixes is the default.
 
 Each round:
 
@@ -16,3 +16,5 @@ Each round:
 2. Have the findings handled in the worktree with the "handle-code-review-findings" skill.
 
 Done when the loop has ended and you know why: the desired outcome, an escalated finding, the round limit, or no progress.
+
+The loop ended **clean** when it reached the desired outcome, or when it reached the round limit with every fix-verdict finding of the last round committed. The skills that load this file open a PR only on a clean end.

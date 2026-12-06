@@ -47,7 +47,7 @@ Follow [REVIEW-LOOP.md](../auto-implement/REVIEW-LOOP.md) on the branch, with th
 
 ## 6. Finish
 
-When the loop ended on its desired outcome, push the branch and open a PR ready for review against the base, with a body written by the "pr" skill. Put the request and the criteria in the body, since no ticket records them.
+When the loop ended clean, push the branch and open a PR ready for review against the base, with a body written by the "pr" skill. Put the request and the criteria in the body, since no ticket records them.
 
 When it ended any other way, open no PR. Report why it ended and the findings still open.
 

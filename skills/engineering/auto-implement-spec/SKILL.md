@@ -17,11 +17,11 @@ When an implementer reports its ticket done, follow [REVIEW-LOOP.md](../auto-imp
 
 Have each round's findings handled by a fresh fixer subagent with a fresh context window in the ticket's worktree, briefed with the review report, the ticket, and the spec. Have it return escalated findings to you instead of asking the user, since a subagent cannot reach them. When you cannot start subagents, handle the findings in this session.
 
-A ticket whose loop ends on its desired outcome goes to the merger. Tickets review independently, so one ticket's loop never holds up another's.
+A ticket whose loop ends clean goes to the merger. Tickets review independently, so one ticket's loop never holds up another's.
 
 ## A ticket that needs the user
 
-When a ticket's loop ends any other way (an escalated finding, the round limit, or no progress), pause that ticket and every ticket it blocks, and tell the user at once: the ticket, why its loop stopped, and the questions to answer. Keep building and reviewing the tickets that do not depend on it. Once the user answers, carry the ticket on from where it paused.
+When a ticket's loop ends any other way (an escalated finding, the round limit with fixes left, or no progress), pause that ticket and every ticket it blocks, and tell the user at once: the ticket, why its loop stopped, and the questions to answer. Keep building and reviewing the tickets that do not depend on it. Once the user answers, carry the ticket on from where it paused.
 
 ## Finish
 
