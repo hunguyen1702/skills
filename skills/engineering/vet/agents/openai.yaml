@@ -1,5 +1,5 @@
 interface:
   display_name: "Vet"
-  short_description: "Compare a plan with how mature projects solve it"
+  short_description: "Check a point against standards, best practice, then real projects"
 policy:
   allow_implicit_invocation: false
