@@ -11,6 +11,10 @@ Build a whole spec as many auto-implement runs at once: every ticket gets throug
 
 Follow every section of [SPEC-IMPLEMENTATION.md](../implement-spec/SPEC-IMPLEMENTATION.md), with the review below between building a ticket and merging it.
 
+## Never block on the human
+
+Work by [NEVER-BLOCK-ON-THE-HUMAN.md](../auto-implement/NEVER-BLOCK-ON-THE-HUMAN.md) for the whole run.
+
 ## Review each ticket before it merges
 
 When an implementer reports its ticket done, follow [REVIEW-LOOP.md](../auto-implement/REVIEW-LOOP.md) on that ticket's worktree, with the integration branch as the fixed point: the implementer merged its tip in, so the diff holds this ticket's work only. `--max-rounds` applies to each ticket.

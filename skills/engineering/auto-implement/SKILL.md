@@ -9,6 +9,10 @@ disable-model-invocation: true
 
 Build one ticket and get it through code review without the user in the loop, stopping for them only when a review finding would change what they already settled.
 
+## Never block on the human
+
+Work by [NEVER-BLOCK-ON-THE-HUMAN.md](NEVER-BLOCK-ON-THE-HUMAN.md) for the whole run.
+
 ## 1. Implement
 
 Follow every section of [TICKET-IMPLEMENTATION.md](../implement/TICKET-IMPLEMENTATION.md), and record the commit the ticket's branch started from.
