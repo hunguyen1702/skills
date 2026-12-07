@@ -1,0 +1,3 @@
+# Render placeholders as PowerShell single-quoted literals; double embedded apostrophes.
+& {{PYTHON}} {{RUNTIME}} --root {{ROOT}} profile {{PROFILE}} @args
+exit $LASTEXITCODE

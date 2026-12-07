@@ -1,0 +1,13 @@
+[Unit]
+Description=optimize-my-usage schedule for {{PROFILE}}
+
+[Timer]
+# Repeat OnCalendar for each approved day/time group; validate with systemd-analyze.
+OnCalendar={{CALENDAR}}
+Persistent=true
+AccuracySec=1s
+Unit={{SERVICE_NAME}}
+# Add WakeSystem=true only after verifying CAP_WAKE_ALARM is available.
+
+[Install]
+WantedBy=timers.target

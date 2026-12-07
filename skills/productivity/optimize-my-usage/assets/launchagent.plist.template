@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>{{LABEL}}</string>
+  <key>ProgramArguments</key><array>
+    <string>{{PYTHON}}</string><string>{{RUNTIME}}</string>
+    <string>--root</string><string>{{ROOT}}</string>
+    <string>trigger</string><string>{{PROFILE}}</string>
+  </array>
+  <key>WorkingDirectory</key><string>{{ROOT}}</string>
+  <key>StartCalendarInterval</key><array>
+    <!-- Repeat this dictionary for every approved weekday/time. XML-escape values. -->
+    <dict>
+      <key>Weekday</key><integer>{{WEEKDAY}}</integer>
+      <key>Hour</key><integer>{{HOUR}}</integer>
+      <key>Minute</key><integer>{{MINUTE}}</integer>
+    </dict>
+  </array>
+  <key>StandardOutPath</key><string>{{STDOUT_LOG}}</string>
+  <key>StandardErrorPath</key><string>{{STDERR_LOG}}</string>
+</dict></plist>

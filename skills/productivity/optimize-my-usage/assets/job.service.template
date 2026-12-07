@@ -1,0 +1,6 @@
+[Unit]
+Description=optimize-my-usage trigger for {{PROFILE}}
+
+[Service]
+Type=oneshot
+ExecStart={{SYSTEMD_QUOTED_PYTHON}} {{SYSTEMD_QUOTED_RUNTIME}} --root {{SYSTEMD_QUOTED_ROOT}} trigger {{PROFILE}}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Render each placeholder as one safely shell-quoted absolute path/name.
+exec {{PYTHON}} {{RUNTIME}} --root {{ROOT}} profile {{PROFILE}} "$@"

@@ -1,0 +1,3 @@
+# Render placeholders as PowerShell single-quoted literals.
+& {{PYTHON}} {{RUNTIME}} --root {{ROOT}} status @args
+exit $LASTEXITCODE

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Optimize My Usage"
+  short_description: "Plan staggered subscription usage-window triggers"
+policy:
+  allow_implicit_invocation: false
