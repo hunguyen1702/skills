@@ -73,12 +73,72 @@ def main():
         run("remove", "ghost", cwd=home)
         assert "ghost" not in (home / "repos.example").read_text()
 
+        check_link_skills(tmp)
         check_prepare_restore(tmp)
     print("ok")
 
 
 def out(*args, cwd):
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def skill(root, name):
+    (root / name).mkdir(parents=True)
+    (root / name / "SKILL.md").write_text(f"---\nname: {name}\ndescription: test\n---\n")
+
+
+def check_link_skills(tmp):
+    home = tmp / "home2"
+    run("install", str(home), cwd=tmp)
+    git("add", ".", cwd=home); git("commit", "-qm", "init", cwd=home)
+    assert (home / ".claude/skills").is_dir() and (home / ".agents/skills").is_dir()
+    own = home / ".claude/skills/home-only"
+    skill(home / ".claude/skills", "home-only")
+
+    api = tmp / "api"
+    api.mkdir(); git("init", "-q", cwd=api)
+    skill(api / ".claude/skills", "deploy")
+    skill(api / ".agents/skills", "lint")
+    (api / ".claude/skills/notes").mkdir()  # no SKILL.md: not a skill
+    run("set", "api", str(api), cwd=home)
+    git("add", ".", cwd=home); git("commit", "-qm", "map", cwd=home)
+
+    o = run("load", "api", cwd=home).stdout
+    assert "linked .claude/skills/api--deploy" in o and "linked .agents/skills/api--lint" in o, o
+    link = home / ".claude/skills/api--deploy"
+    assert link.is_symlink() and link.resolve() == (api / ".claude/skills/deploy").resolve()
+    assert not (home / ".claude/skills/api--notes").exists()
+    status = out("status", "--porcelain", "-uall", cwd=home)
+    assert "api--" not in status, f"links must stay out of git: {status}"
+    assert "home-only" in out("ls-files", cwd=home), "the home repo's own skills stay trackable"
+
+    # Update: a new child skill links, a removed one unlinks, a rerun is idempotent.
+    skill(api / ".claude/skills", "migrate")
+    import shutil
+    shutil.rmtree(api / ".agents/skills/lint")
+    o = run("link-skills", cwd=home).stdout
+    assert "linked .claude/skills/api--migrate" in o and "unlinked .agents/skills/api--lint" in o, o
+    assert not (home / ".agents/skills/api--lint").exists()
+    o = run("link-skills", "api", cwd=home).stdout
+    assert "linked" not in o.replace("unlinked", "") and "ok .claude/skills/api--deploy" in o, o
+
+    # Rebuild after links were deleted by hand (fresh clone, cleanup).
+    link.unlink()
+    assert "linked .claude/skills/api--deploy" in run("link-skills", cwd=home).stdout
+
+    # Never replace something minimap did not create.
+    imposter = home / ".claude/skills/api--other"
+    skill(api / ".claude/skills", "other")
+    imposter.mkdir()
+    assert "skipped .claude/skills/api--other" in run("link-skills", cwd=home).stdout
+    assert imposter.is_dir() and not imposter.is_symlink()
+    imposter.rmdir()
+
+    # Removing the repo drops its links and the exclude entries.
+    run("remove", "api", cwd=home)
+    assert not list((home / ".claude/skills").glob("api--*"))
+    excl = (home / ".git/info/exclude").read_text()
+    assert "api--" not in excl, excl
 
 
 def check_prepare_restore(tmp):

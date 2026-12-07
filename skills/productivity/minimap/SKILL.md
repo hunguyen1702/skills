@@ -23,9 +23,9 @@ A **home repo** is a git repo that holds no product code. Its `AGENTS.md` maps t
 
 Run `minimap.py status` in the current folder.
 
-1. The argument or the user's message names the job: `create` or a request to build a home repo leads to create; `update`, adding or removing a repo, rescanning, or adding or editing knowledge leads to update.
+1. The argument or the user's message names the job: `create` or a request to build a home repo leads to create; `update`, adding or removing a repo, rescanning, relinking child skills, or adding or editing knowledge leads to update.
 2. Otherwise, when status reports `home_repo: no`, take create.
-3. Otherwise, ask the user what to update: add repos, remove repos, rescan wiring, or add or edit knowledge.
+3. Otherwise, ask the user what to update: add repos, remove repos, rescan wiring, relink child skills, or add or edit knowledge.
 
 When the user asks for create in a folder that is already a home repo, tell them and offer update instead.
 

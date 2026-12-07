@@ -16,7 +16,10 @@ Subcommands:
   remove NAME                   drop a repo from repos.local/.example
   init-paths [--root DIR] [--clone]
                                 fill repos.local from repos.example
-  load NAME                     print a repo's instruction files
+  load NAME                     print a repo's instruction files and link
+                                its skills (see link-skills)
+  link-skills [NAME ...]        symlink child skills into this repo's skill
+                                folders, kept out of git; no NAME = all repos
   check-paths [--all]           fail if a tracked change holds a local path
   prepare PATH                  stash a child repo's changes and check out the
                                 latest origin default branch (detached)
@@ -40,6 +43,13 @@ INSTRUCTION_NAMES = {"AGENTS.md", "CLAUDE.md", "AGENTS.local.md", "CLAUDE.local.
 SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", ".venv", "venv",
              "target", "__pycache__", ".next", ".cache"}
 ABS_PATH_RE = re.compile(r"(/Users/[^/\s]+/|/home/[^/\s]+/|[A-Za-z]:\\Users\\|(?<![\w.])~/)")
+# Skill folders each agent watches in its working directory. Codex and Pi read
+# .agents/skills; Claude Code reads .claude/skills. Child skills are linked
+# into the same kind of folder they come from.
+SKILL_DIRS = [".claude/skills", ".agents/skills"]
+LINK_SEP = "--"
+EXCLUDE_BEGIN = "# >>> minimap skill links (managed by minimap.py link-skills)"
+EXCLUDE_END = "# <<< minimap skill links"
 ALLOW_MARK = "minimap: allow-path"
 HOOK_MARK = "# minimap pre-commit hook"
 HOOK = f"""#!/bin/sh
@@ -199,6 +209,7 @@ def cmd_install(a):
             out.append(f"created {f.name}")
     out.append(ensure_gitignore(home))
     out.append(install_hook(home))
+    out += ensure_skill_dirs(home)
     print("\n".join(out))
 
 
@@ -226,6 +237,8 @@ def cmd_remove(a):
     example.pop(a.name, None)
     write_map(home / LOCAL, local, LOCAL_HEADER)
     write_map(home / EXAMPLE, example, EXAMPLE_HEADER)
+    for line in sync_skill_links(home, {a.name: None}):
+        print(line)
     print(f"removed {a.name}; remove its {{{{{a.name}}}}} references from the map by hand")
 
 
@@ -337,7 +350,137 @@ def cmd_load(a):
         for f in nested:
             print(f"{tag}/{f.as_posix()}")
         print(f"=== end {tag} nested instruction files ===")
+    links = sync_skill_links(home, {name: repo})
+    if links:
+        print(f"=== {tag} skills ===")
+        print("\n".join(links))
+        print(f"=== end {tag} skills ===")
     print(f"\n{tag} root: {repo}")
+
+
+# ---------- link-skills ----------
+
+def ensure_skill_dirs(home):
+    """Create the skill folders up front: agents watch only folders that
+    existed when the session started."""
+    out = []
+    for d in SKILL_DIRS:
+        p = home / d
+        if not p.is_dir():
+            p.mkdir(parents=True)
+            out.append(f"created {d}/; restart open agent sessions once so they watch it")
+    return out
+
+
+def exclude_file(home):
+    p = git("rev-parse", "--git-path", "info/exclude", cwd=home)
+    return (home / p) if p else None
+
+
+def read_managed_links(path):
+    if not path or not path.exists():
+        return set()
+    inside, links = False, set()
+    for line in path.read_text().splitlines():
+        if line == EXCLUDE_BEGIN:
+            inside = True
+        elif line == EXCLUDE_END:
+            inside = False
+        elif inside and line.startswith("/"):
+            links.add(line[1:])
+    return links
+
+
+def write_managed_links(path, links):
+    lines = path.read_text().splitlines() if path.exists() else []
+    if EXCLUDE_BEGIN in lines:
+        start = lines.index(EXCLUDE_BEGIN)
+        end = lines.index(EXCLUDE_END, start) if EXCLUDE_END in lines[start:] else len(lines) - 1
+        del lines[start:end + 1]
+    if links:
+        lines += [EXCLUDE_BEGIN, *(f"/{x}" for x in sorted(links)), EXCLUDE_END]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n" if lines else "")
+
+
+def child_skills(repo):
+    """Yield (skill folder kind, skill dir name, target) for each child skill."""
+    for d in SKILL_DIRS:
+        root = repo / d
+        if not root.is_dir():
+            continue
+        for s in sorted(root.iterdir()):
+            if s.is_dir() and (s / "SKILL.md").is_file():
+                yield d, s.name, s.resolve()
+
+
+def sync_skill_links(home, repos):
+    """Make the links for each repo in `repos` (name -> path, or None to drop
+    them) match that repo's skills. Links live at <skill dir>/<name>--<skill>
+    and are listed in .git/info/exclude, which is also the record of which
+    links minimap owns, so it never touches a file it did not create."""
+    excl = exclude_file(home)
+    if excl is None:
+        return ["skills not linked: home repo is not a git repo"]
+    out = ensure_skill_dirs(home)
+    owned = read_managed_links(excl)
+    for name, repo in repos.items():
+        prefix = f"{name}{LINK_SEP}"
+        want = {}
+        if repo is not None:
+            for d, skill, target in child_skills(repo):
+                want[f"{d}/{prefix}{skill}"] = target
+        mine = {x for x in owned if Path(x).name.startswith(prefix)}
+        for rel in sorted(mine - set(want)):
+            p = home / rel
+            if p.is_symlink():
+                p.unlink()
+                out.append(f"unlinked {rel}")
+            owned.discard(rel)
+        for rel, target in sorted(want.items()):
+            p = home / rel
+            if p.is_symlink():
+                if Path(os.readlink(p)) == target:
+                    out.append(f"ok {rel}")
+                    owned.add(rel)
+                    continue
+                if rel not in owned:
+                    out.append(f"skipped {rel}: a symlink minimap did not create is there")
+                    continue
+                p.unlink()
+            elif p.exists():
+                out.append(f"skipped {rel}: a file or folder minimap did not create is there")
+                continue
+            p.symlink_to(target, target_is_directory=True)
+            owned.add(rel)
+            out.append(f"linked {rel}")
+    write_managed_links(excl, owned)
+    return out
+
+
+def cmd_link_skills(a):
+    home = require_home(None)
+    local, example = read_map(home / LOCAL), read_map(home / EXAMPLE)
+    known = set(local) | set(example)
+    names = [n.strip("{}") for n in a.names] or sorted(known)
+    repos = {}
+    for name in names:
+        if name not in known:
+            die(f"unknown repo {{{{{name}}}}}; known: {', '.join(sorted(known)) or 'none'}")
+        repo = expand(local[name]) if local.get(name) else None
+        if not repo or not repo.is_dir():
+            print(f"{name}: not on this machine; skipped")
+            continue
+        repos[name] = repo
+    if not a.names:
+        # Drop links of repos that left the map.
+        excl = exclude_file(home)
+        for rel in read_managed_links(excl):
+            owner = Path(rel).name.split(LINK_SEP, 1)[0]
+            if owner not in known:
+                repos.setdefault(owner, None)
+    for line in sync_skill_links(home, repos):
+        print(line)
 
 
 # ---------- check-paths ----------
@@ -470,6 +613,7 @@ def main(argv=None):
     s = sub.add_parser("init-paths"); s.add_argument("--root"); s.add_argument("--clone", action="store_true")
     s.set_defaults(fn=cmd_init_paths)
     s = sub.add_parser("load"); s.add_argument("name"); s.set_defaults(fn=cmd_load)
+    s = sub.add_parser("link-skills"); s.add_argument("names", nargs="*"); s.set_defaults(fn=cmd_link_skills)
     s = sub.add_parser("check-paths"); s.add_argument("--all", action="store_true")
     s.set_defaults(fn=cmd_check_paths)
     s = sub.add_parser("prepare"); s.add_argument("path"); s.set_defaults(fn=cmd_prepare)

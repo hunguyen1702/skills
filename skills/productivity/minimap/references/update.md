@@ -16,6 +16,12 @@ Find every `{{name}}` of the repo in tracked files and show the user what you wo
 
 Ask which areas to rescan (recommend the ones the user named, or all of them when they named none). Survey their repos per `references/survey.md`, then show the difference against the current map: new edges, edges whose evidence is gone, changed descriptions. Write only what the user approves.
 
+## Relink child skills
+
+The home repo reaches child skills through symlinks in its own `.claude/skills/` and `.agents/skills/`, named `<repo>--<skill>` and listed in `.git/info/exclude`, because agents load skills live only from the folders of their working directory. `load` links one repo's skills; `link-skills` links every repo's, and with names, only theirs. Run `link-skills` when the home repo was cloned fresh, when child repos added or dropped skills, or when the update copied a newer script. It needs no draft: it writes only links and exclude lines it owns.
+
+Report what it linked, unlinked, and skipped. A `skipped` line names a file minimap did not create; leave it and tell the user. When it created a skill folder, tell the user to restart open agent sessions once, so they watch the new folder.
+
 ## Add or edit knowledge
 
 1. Collect the content from the user, or from files they point at. Ask until you know which repos it covers and where it came from.
