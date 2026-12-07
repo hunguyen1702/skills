@@ -118,6 +118,35 @@ class RuntimeTests(unittest.TestCase):
             "active",
         )
 
+    def test_unused_window_with_future_reset_is_not_started(self):
+        # Codex reports an unstarted window as 0% used with a reset of now + 5h.
+        now = datetime(2025, 1, 6, 9, 0, tzinfo=timezone.utc)
+        document = {"windowDurationMins": 300, "usedPercent": 0, "resetsAt": "2025-01-06T14:00:00Z"}
+        self.assertEqual(runtime.quota_from_document(document, now).state, "inactive")
+
+    def test_codex_quota_waits_for_a_reply_sent_after_stdin_closes(self):
+        # codex app-server answers asynchronously and exits as soon as stdin closes.
+        profile = dict(self.profile, name="codex-work", agent="codex")
+        fake = self.root / "fake-codex"
+        fake.write_text(
+            "#!" + sys.executable + "\n"
+            "import json, sys, threading, time\n"
+            "def reply():\n"
+            "    time.sleep(0.3)\n"
+            "    window = {'usedPercent': 40, 'windowDurationMins': 300, 'resetsAt': 4102444800}\n"
+            "    print(json.dumps({'id': 2, 'result': {'rateLimits': {'primary': window}}}), flush=True)\n"
+            "for line in sys.stdin:\n"
+            "    if json.loads(line).get('id') == 2:\n"
+            "        threading.Thread(target=reply, daemon=True).start()\n"
+            "sys.exit(0)\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o700)
+        profile["executable"] = str(fake)
+        quota = runtime.codex_quota(self.root, profile, datetime(2025, 1, 6, 9, 0, tzinfo=timezone.utc))
+        self.assertEqual(quota.state, "active")
+        self.assertEqual(quota.used_percent, 40)
+
     def test_weekly_window_is_not_a_session_window(self):
         now = datetime(2025, 1, 6, 9, 0, tzinfo=timezone.utc)
         document = {"kind": "weekly_all", "percent": 10, "resets_at": "2025-01-10T10:00:00Z"}

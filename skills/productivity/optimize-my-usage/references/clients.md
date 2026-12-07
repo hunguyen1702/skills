@@ -55,6 +55,8 @@ The base-instruction override file contains only `Reply only with OK`. Check mod
 
 The documented app-server protocol supports `account/rateLimits/read`. Start the profile's `codex app-server`, exchange `initialize` and `initialized`, then send the read request. Inspect `rateLimits` and `rateLimitsByLimitId`; a window with `windowDurationMins == 300` is the five-hour candidate. Window fields include `usedPercent` and `resetsAt` (Unix seconds). Include `experimentalApi` capability only when the installed protocol requires it.
 
+The server answers asynchronously and exits once stdin closes, so keep stdin open until the reply with the request's id arrives; piping the messages in and waiting for exit returns nothing. A window that has not started reports `usedPercent: 0` with `resetsAt` at now plus the window length, so a future reset alone does not mean an active window. Both behaviours were observed on codex-cli 0.166.0 on 2026-12-07.
+
 This is a backend usage read, not a model turn. That it does not start a usage window is inferred, not explicitly promised. `codex exec --json` reports token usage, not this quota. Historical session logs can be stale; do not use them as a current snapshot.
 
 Sources:

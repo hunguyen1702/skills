@@ -10,9 +10,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
+import threading
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -243,7 +245,8 @@ def quota_from_document(document: Any, now: datetime) -> Quota:
     visit(document)
     if not windows:
         return Quota("unknown")
-    active = [(used, reset) for used, reset in windows if reset > now]
+    # Codex reports an unstarted window as 0% used with a reset of now + window length.
+    active = [(used, reset) for used, reset in windows if reset > now and used > 0]
     if active:
         used, reset = min(active, key=lambda window: window[1])
         return Quota("active", used, reset)
@@ -286,16 +289,47 @@ def codex_quota(root: Path, profile: dict[str, Any], now: datetime) -> Quota:
         {"jsonrpc": "2.0", "method": "initialized", "params": {}},
         {"jsonrpc": "2.0", "id": 2, "method": "account/rateLimits/read", "params": {}},
     ]
+    # The app-server answers asynchronously and exits once stdin closes, so stdin
+    # stays open until the rate-limit reply arrives.
     try:
-        result = run_capture(
-            [profile["executable"], "app-server"], env, home,
-            input_text="".join(json.dumps(message) + "\n" for message in messages),
+        process = subprocess.Popen(
+            [profile["executable"], "app-server"], cwd=str(home), env=env, text=True,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError:
         return Quota("unknown")
-    if result.returncode != 0:
+    replies: queue.Queue[Any] = queue.Queue()
+
+    def read_replies() -> None:
+        assert process.stdout is not None
+        for line in process.stdout:
+            try:
+                reply = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(reply, dict) and reply.get("id") == 2:
+                replies.put(reply.get("result"))
+                return
+        replies.put(None)
+
+    threading.Thread(target=read_replies, daemon=True).start()
+    try:
+        assert process.stdin is not None
+        process.stdin.write("".join(json.dumps(message) + "\n" for message in messages))
+        process.stdin.flush()
+        result = replies.get(timeout=COMMAND_TIMEOUT_SECONDS)
+    except (OSError, queue.Empty):
+        result = None
+    finally:
+        try:
+            process.stdin.close()  # type: ignore[union-attr]
+        except OSError:
+            pass
+        process.kill()
+        process.wait()
+    if result is None:
         return Quota("unknown")
-    return quota_from_document(json_lines(result.stdout), now)
+    return quota_from_document(result, now)
 
 
 def quota_for(root: Path, profile: dict[str, Any], now: datetime) -> Quota:
