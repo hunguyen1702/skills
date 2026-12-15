@@ -26,7 +26,9 @@ With no log to continue, judge whether the conversation already holds something 
 
 ## Every turn while logging is on
 
-Reply to the user first. Then update the log with what this turn settled: the findings, the decisions, and any question the user has not answered yet. Record the substance, not a transcript of the exchange. Skip the update when the turn added nothing worth recording.
+Reply to the user first. Then update the log only when the turn settled something that changes or constrains the session's work: someone continuing the work without that entry would go wrong or have to ask again. That covers findings, decisions, questions the user has not answered yet, and the user's view on the work's direction, even before anything is decided. A turn that only helped the user follow along records nothing, however useful the answer, such as explaining existing code, confirming the user's understanding, or clarifying your last reply. When the user says to log a turn or not to, do that. Record the substance, not a transcript of the exchange.
+
+Adding an entry needs none of the log's content: edit it in under its section heading. Read a section only when you change an entry already in it, such as superseding a decision or moving an open question, and read the whole log only when you attach to it. When your file-edit capability requires a read before editing, reading the first few lines satisfies it.
 
 Record only what bears on the user's questions, problems, and decisions. Leave out what a model could infer again by reading the code or the repo. Each entry stands on its own: write what was settled, not a pointer such as "as in Q6", so a reader of one entry needs no other. A session may have few or no decisions, as when debugging or learning; then the findings carry the log.
 
