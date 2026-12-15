@@ -26,11 +26,11 @@ With no log to continue, judge whether the conversation already holds something 
 
 ## Every turn while logging is on
 
-Reply to the user first. Then update the log only when the turn settled something that changes or constrains the session's work: someone continuing the work without that entry would go wrong or have to ask again. That covers findings, decisions, questions the user has not answered yet, and the user's view on the work's direction, even before anything is decided. A turn that only helped the user follow along records nothing, however useful the answer, such as explaining existing code, confirming the user's understanding, or clarifying your last reply. When the user says to log a turn or not to, do that. Record the substance, not a transcript of the exchange.
+Update the log before you reply, so the reply ends the turn and no turn ends before its entry is written. Update it only when the turn settled something that changes or constrains the session's work: someone continuing the work without that entry would go wrong or have to ask again. That covers findings, decisions, questions the user has not answered yet, and the user's view on the work's direction, even before anything is decided. A turn that only helped the user follow along records nothing, however useful the answer, such as explaining existing code, confirming the user's understanding, or clarifying your last reply. When the user says to log a turn or not to, do that. Record the substance, not a transcript of the exchange.
 
 Adding an entry needs none of the log's content: edit it in under its section heading. Read a section only when you change an entry already in it, such as superseding a decision or moving an open question, and read the whole log only when you attach to it. When your file-edit capability requires a read before editing, reading the first few lines satisfies it.
 
-Record only what bears on the user's questions, problems, and decisions. Leave out what a model could infer again by reading the code or the repo. Each entry stands on its own: write what was settled, not a pointer such as "as in Q6", so a reader of one entry needs no other. A session may have few or no decisions, as when debugging or learning; then the findings carry the log.
+Record only what bears on the user's questions, problems, and decisions. Leave out what a model could infer again by reading the code or the repo, such as lists of files and lines or counts a search would return; record the conclusion and its reason instead. Keep each entry to a few sentences; when the detail runs longer, put it in a file or issue and point to it. Each entry stands on its own: write what was settled, not a pointer such as "as in Q6", so a reader of one entry needs no other. A session may have few or no decisions, as when debugging or learning; then the findings carry the log.
 
 ## Log template
 
@@ -51,9 +51,9 @@ Record only what bears on the user's questions, problems, and decisions. Leave o
 ```
 
 - **Objective**: what the session is for: the feature to plan, the bug to fix, the question to answer, the topic to learn. Update it when the scope changes.
-- **Key Findings**: verified facts the session established, from research, comparisons, explanations the user asked for, experiments, or hypotheses ruled out. One line each: the question the user asked or the problem that raised it, the finding, and its source.
+- **Key Findings**: verified facts the session established, from research, comparisons, experiments, or hypotheses ruled out. One line each: the question the user asked or the problem that raised it, the finding, and its source.
 - **Decisions**: what the user chose, such as a design, a fix, or a tool, each with its rationale. When a later decision replaces one, keep the old entry, mark it superseded by the new one, and give the reason for the change.
-- **Open Questions**: what the user is still weighing or has not resolved yet, with the options on the table. Move an item to Decisions or Key Findings once it is settled.
+- **Open Questions**: only the questions still open now, each with the options on the table and any status tag a planning skill gives it. When one settles, delete it here and record the outcome in Decisions or Key Findings, so each item lives in one place. Progress and next steps belong in a checkpoint or handoff, not here.
 - **References**: code paths, documents, URLs, and commit hashes the findings and decisions cite.
 
 Keep comparison tables as tables. Edit the existing file in place with your file-edit capability, not a script, so each change stays visible to the user; never rewrite it from memory, which loses entries.
