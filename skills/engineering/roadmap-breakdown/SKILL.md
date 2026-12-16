@@ -62,3 +62,7 @@ Status: not refined
 Close the latest checkpoint with a comment that links the roadmap. Then give the user the command to shape the first phase with no open dependency (`/shape <phase>`), and end the session.
 
 Done when the roadmap and every phase ticket are published, and the user has the command for the first phase.
+
+## Logging the session
+
+Log the session by [PLANNING-LOG.md](../shape/PLANNING-LOG.md).

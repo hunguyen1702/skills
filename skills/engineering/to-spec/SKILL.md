@@ -9,7 +9,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 ## Process
 
-1. Gather every decision the session settled, from everything it holds: the messages exchanged, the files and issues read, the journal log (its Decisions and Key Findings, not only any short index of them), and the parent issue the work belongs to. Where a decision was later replaced, keep only the latest. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching. Done when you hold one list of the settled decisions, each with its reason.
+1. Gather every decision the session settled, from everything it holds: the messages exchanged, the files and issues read, the session log (read in full, not only any short index of its decisions), and the parent issue the work belongs to. Where a decision was later replaced, keep only the latest. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching. Done when you hold one list of the settled decisions, each with its reason.
 
 2. Settle the seams the tests will run at, because "tdd" treats the seams in the spec as agreed and does not ask during implementation. When the session already agreed them, use those as they are. Otherwise propose them as the "tdd" skill says to choose them, and confirm them with the user in one question. Done when every seam in the spec is one the user agreed.
 

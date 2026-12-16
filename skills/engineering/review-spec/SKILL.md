@@ -9,7 +9,7 @@ Check that the spec carries the plan the user agreed, completely and consistentl
 
 ## 1. Gather the inputs
 
-Find the spec (the issue or file just published, or the one the user names) and the record of the planning session behind it: the journal log, a checkpoint issue, or the parent issue. Done when you hold the spec reference and every planning record that exists, or know there is none; then the review runs on the spec and the repo alone.
+Find the spec (the issue or file just published, or the one the user names) and the record of the planning session behind it: the session log, a checkpoint issue, or the parent issue. Done when you hold the spec reference and every planning record that exists, or know there is none; then the review runs on the spec and the repo alone.
 
 ## 2. Run the review
 
@@ -33,4 +33,4 @@ Present the findings to the user, grouped by check. Sort each into one of three 
 - **New decision**: the plan never settled it, and it is a settle-now decision. Ask it in the grilling question format, with your recommended answer.
 - **Problem with a settled decision**: a check shows a settled decision clashing with an ADR or the code. Keep the decision in the spec and record the problem under the spec's Further Notes, for implementation to handle.
 
-Apply the fixes the user approves to the published spec, and log new decisions in the journal when one is running. Done when every finding is fixed, settled by the user, or dismissed by the user.
+Apply the fixes the user approves to the published spec. Done when every finding is fixed, settled by the user, or dismissed by the user.

@@ -22,7 +22,7 @@ The issue tracker should have been provided to you, with its "Planning operation
 
 Save one when a round raises a prototype or task blocker, when the user stops or asks for a handoff, or when planning must move to a new session. A research blocker whose sub-agent reports back in this session needs no checkpoint. Save at most one checkpoint per round.
 
-Write the body from everything this session holds: the messages exchanged, the files and docs read, sub-agent reports, and the journal log. A reader with none of that must be able to continue. Each item stands on its own; "as settled in Q6" is not an item.
+Write the body from everything this session holds: the messages exchanged, the files and docs read, sub-agent reports, and the session log. A reader with none of that must be able to continue. Each item stands on its own; "as settled in Q6" is not an item.
 
 ```markdown
 ## Frame
@@ -35,7 +35,7 @@ Each settled decision with its reason, and each decision left to implementation.
 Each question that is still open, and what it waits on: a decision, a blocker, or fog.
 
 ## References
-Files, docs, issues, commits, and the journal log path that the items above rest on.
+Files, docs, issues, commits, and the session log path that the items above rest on.
 
 ## Next
 The skill that resumes this checkpoint, and the command to run once every blocker is closed.
@@ -56,8 +56,6 @@ A blocker is a sub-issue of the checkpoint that blocks it. Its body holds the qu
 - **Research** (agent alone): a fact that lives outside this repo, in docs, third-party APIs, or other knowledge bases. Create the ticket, then start a background sub-agent with a fresh context window that loads the "scout" skill to answer it now. When it reports, comment the answer on the ticket, close it, and bring the questions it blocked into the next round. A fact inside the repo needs no ticket: a sub-agent looks it up during the round.
 - **Prototype** (with the user): a question only building something can answer, such as whether a state model holds, how a UI should look, or whether a library fits. Resolved in its own session with the "probe" skill.
 - **Task** (agent alone, or a checklist for the user): work that must happen before a decision can be made, with nothing to decide, such as provisioning access or moving data so its shape can be seen. Resolved when the work is done; the answer records what was done and the facts later decisions need.
-
-Tag the questions each blocker gates as blocked in the journal's Open Questions.
 
 ## Resume
 
