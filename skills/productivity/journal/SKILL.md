@@ -42,7 +42,7 @@ Adding an entry needs none of the log's content: edit it in under its section he
 
 Write each entry as `- **<title>**: <content>`, where the title names the item in a few plain words. Refer to an entry by its title, in the log and when you mention it to the user, and number nothing: a code such as D7 means nothing to the user once a session runs long.
 
-Write full sentences with the conclusion first, a few sentences per entry; put longer detail in a file and point to it. Each entry stands on its own, so a reader of one entry needs no other. Mark what the user said that you have not checked.
+Write full sentences with the conclusion first, a few sentences per entry; put longer detail in a file and point to it. A decision entry carries its reason: aim for 3 sentences and go up to 5, and past that only when the decision cannot be stated shorter. Each entry stands on its own, so a reader of one entry needs no other. Mark what the user said that you have not checked.
 
 ## Log template
 
