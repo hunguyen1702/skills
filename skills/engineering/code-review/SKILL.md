@@ -10,7 +10,7 @@ Four-axis review of the diff between `HEAD` and a fixed point the user supplies:
 - **Correctness**: does it give the right result, keep data safe, hold at the expected load, and test its risky logic?
 - **Security**: does it add a vulnerability an attacker could exploit?
 
-Each axis runs as a **parallel sub-agent** with a fresh context window, so they don't pollute each other's context; then this skill aggregates their findings. If you cannot start sub-agents, run the axes yourself one after another, finishing each axis's report before starting the next.
+Each axis runs as a **parallel sub-agent** with a fresh context window, so they don't pollute each other's context; then this skill aggregates their findings. Never merge two axes into one sub-agent, and never trim material a brief must paste in full: a merged or trimmed brief drops checks without anyone noticing. When many reviews compete for your capacity, run the sub-agents one after another, still one per axis. If you cannot start sub-agents, run the axes yourself one after another, finishing each axis's report before starting the next.
 
 The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, tell the user to run the "setup-hungnguyen-skills" skill.
 
@@ -65,6 +65,8 @@ Each smell reads _what it is_ → _how to fix_; match it against the diff:
 ### 4. Spawn the four sub-agents in parallel
 
 Every sub-agent prompt includes the diff command, the commit list, and the **Finding format** section below pasted in full. Each brief also carries the axis-specific material below.
+
+Keep each brief neutral: it holds only this material and what the skill that loaded this one asks to carry in, such as findings rejected in earlier rounds. Leave out your own view of the change: the risks you suspect, what the author or implementer claims, and where you think the bugs are. A reviewer told where to look finds less elsewhere, and one handed a claim tends to confirm it.
 
 **Standards sub-agent**:
 
