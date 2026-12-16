@@ -47,8 +47,8 @@ Follow [REVIEW-LOOP.md](../auto-implement/REVIEW-LOOP.md) on the branch, with th
 
 ## 6. Finish
 
-When the loop ended clean, push the branch and open a PR ready for review against the base, with a body written by the "pr" skill. Put the request and the criteria in the body, since no ticket records them.
+Unless the loop ended blocked, push the branch and open a PR ready for review against the base, with a body written by the "pr" skill. Put the request and the criteria in the body, since no ticket records them.
 
-When it ended any other way, open no PR. Report why it ended and the findings still open.
+When it ended blocked, open no PR. Report the escalated findings with the questions to answer.
 
-Either way, report the commits, the follow-up issues created, and the rejected and nit findings left unfixed.
+Either way, report the commits, the follow-up issues created, the open findings, and the rejected and nit findings left unfixed.

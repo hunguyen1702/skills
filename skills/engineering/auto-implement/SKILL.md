@@ -25,8 +25,8 @@ Follow [REVIEW-LOOP.md](REVIEW-LOOP.md) on the ticket's branch, with the startin
 
 ## 3. Finish
 
-When the loop ended clean, push the branch and open a PR ready for review against the base the ticket's branch started from, with a body written by the "pr" skill. Link the ticket so that merging the PR closes it.
+Unless the loop ended blocked, push the branch and open a PR ready for review against the base the ticket's branch started from, with a body written by the "pr" skill. Link the ticket so that merging the PR closes it.
 
-When it ended any other way, open no PR. Report why it ended and the findings still open.
+When it ended blocked, open no PR. Report the escalated findings with the questions to answer.
 
-Either way, report the commits, the follow-up issues created, and the rejected and nit findings left unfixed.
+Either way, report the commits, the follow-up issues created, the open findings, and the rejected and nit findings left unfixed.
