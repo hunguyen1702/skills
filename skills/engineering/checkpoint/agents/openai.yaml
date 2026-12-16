@@ -1,3 +1,5 @@
 interface:
   display_name: "Checkpoint"
-  short_description: "Save or resume a planning session through a checkpoint issue"
+  short_description: "Save a planning session into the plan's checkpoint issue"
+policy:
+  allow_implicit_invocation: false

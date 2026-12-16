@@ -24,14 +24,14 @@ Run `gh issue view <number> --comments`.
 
 ## Planning operations
 
-Used by the "shape", "checkpoint", "roadmap-breakdown", and "spec-design" skills. A **checkpoint** issue holds one saved planning state; **blocker** tickets are its sub-issues. A **roadmap** issue holds **phase** tickets as sub-issues.
+Used by the "shape", "checkpoint", "roadmap-breakdown", and "spec-design" skills. A **checkpoint** issue holds the saved state of one plan; a save rewrites its body. **Blocker** tickets are sub-issues of the phase being shaped, or stand alone. A **roadmap** issue holds **phase** tickets as sub-issues.
 
 - **Labels**: `checkpoint:shape`, `checkpoint:roadmap-breakdown`, `checkpoint:spec-design`, `blocker:research`, `blocker:prototype`, `blocker:task`, `plan:roadmap`, `plan:phase`. Create each on first use (`gh label create <name>`); they are not part of the standard labels.
-- **Checkpoint**: `gh issue create --label checkpoint:<skill>`, or with `--parent <phase>` when shaping a phase. A new checkpoint starts its body with `Supersedes #<n>`; close the old one with `gh issue close <n> --comment "Superseded by #<new>"`.
-- **Sub-issue**: see **Make an issue a sub-issue of a parent**. Create blockers with `gh issue create --parent <checkpoint> --label blocker:<type>`, phases with `--parent <roadmap> --label plan:phase`, and a phase's spec with `--parent <phase>`.
+- **Checkpoint**: `gh issue create --label checkpoint:<skill>`, or with `--parent <phase>` when shaping a phase. Save again with `gh issue edit <n> --body-file <file>`, swapping the `checkpoint:` label when the running skill changed.
+- **Sub-issue**: see **Make an issue a sub-issue of a parent**. Create blockers with `gh issue create --label blocker:<type>`, adding `--parent <phase>` when shaping a phase; phases with `--parent <roadmap> --label plan:phase`, and a phase's spec with `--parent <phase>`.
 - **Blocking**: GitHub's **native issue dependencies**. Add an edge with `gh api --method POST repos/<owner>/<repo>/issues/<blocked>/dependencies/blocked_by -F issue_id=<blocker-db-id>`, where `<blocker-db-id>` is the blocker's numeric **database id** (`gh api repos/<owner>/<repo>/issues/<n> --jq .id`, _not_ the `#number` or `node_id`). Where dependencies aren't available, fall back to a `Blocked by: #<n>, #<n>` line at the top of the blocked body.
-- **Latest checkpoint of a phase**: `gh api repos/<owner>/<repo>/issues/<phase>/sub_issues --jq '.[] | select(.state == "open") | select(any(.labels[]; .name | startswith("checkpoint:"))) | .number'`. From a closed checkpoint, follow its `Superseded by` comment.
-- **Open blockers of a checkpoint**: `gh api repos/<owner>/<repo>/issues/<checkpoint>/sub_issues --jq '.[] | select(.state == "open") | "#\(.number) \(.title) \([.labels[].name] | join(","))"'`.
+- **Checkpoint of a phase**: `gh api repos/<owner>/<repo>/issues/<phase>/sub_issues --jq '.[] | select(.state == "open") | select(any(.labels[]; .name | startswith("checkpoint:"))) | .number'`.
+- **Open blockers of a phase**: `gh api repos/<owner>/<repo>/issues/<phase>/sub_issues --jq '.[] | select(.state == "open") | select(any(.labels[]; .name | startswith("blocker:"))) | "#\(.number) \(.title) \([.labels[].name] | join(","))"'`.
 - **Resolve a blocker**: `gh issue comment <n> --body "<result>"`, then `gh issue close <n>`.
 
 ## Wayfinding operations

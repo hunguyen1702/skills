@@ -24,14 +24,14 @@ Run `glab issue view <number> --comments`.
 
 ## Planning operations
 
-Used by the "shape", "checkpoint", "roadmap-breakdown", and "spec-design" skills. A **checkpoint** issue holds one saved planning state; **blocker** tickets are its children. A **roadmap** issue holds **phase** tickets as children.
+Used by the "shape", "checkpoint", "roadmap-breakdown", and "spec-design" skills. A **checkpoint** issue holds the saved state of one plan; a save rewrites its description. **Blocker** tickets are children of the phase being shaped, or stand alone. A **roadmap** issue holds **phase** tickets as children.
 
 - **Labels**: `checkpoint:shape`, `checkpoint:roadmap-breakdown`, `checkpoint:spec-design`, `blocker:research`, `blocker:prototype`, `blocker:task`, `plan:roadmap`, `plan:phase`. Create each on first use (`glab label create --name <name>`); they are not part of the standard labels.
-- **Checkpoint**: `glab issue create --label checkpoint:<skill>`, with `Part of #<phase>` at the top when shaping a phase. A new checkpoint starts its description with `Supersedes #<n>`; close the old one after a note `Superseded by #<new>`.
-- **Child ticket**: an issue carrying `Part of #<parent>` at the top of its description, with the label for its kind (`blocker:<type>` under a checkpoint, `plan:phase` under a roadmap; a phase's spec carries `Part of #<phase>` and no planning label).
+- **Checkpoint**: `glab issue create --label checkpoint:<skill>`, with `Part of #<phase>` at the top when shaping a phase. Save again with `glab issue update <n> --description <text>`, swapping the `checkpoint:` label when the running skill changed.
+- **Child ticket**: an issue carrying `Part of #<parent>` at the top of its description, with the label for its kind (`blocker:<type>` under a phase, `plan:phase` under a roadmap; a phase's spec carries `Part of #<phase>` and no planning label).
 - **Blocking**: GitLab's **native blocking link**, posted as a note (`glab issue note <blocked> --message "/blocked_by #<blocker>"`). It needs Premium/Ultimate; otherwise fall back to a `Blocked by: #<n>, #<n>` line at the top of the description.
-- **Latest checkpoint of a phase**: `glab issue list -F json` for open issues with a `checkpoint:` label whose description starts with `Part of #<phase>`. From a closed checkpoint, follow its `Superseded by` note.
-- **Open blockers of a checkpoint**: `glab issue list -F json` for open issues with a `blocker:` label whose description starts with `Part of #<checkpoint>`.
+- **Checkpoint of a phase**: `glab issue list -F json` for open issues with a `checkpoint:` label whose description starts with `Part of #<phase>`.
+- **Open blockers of a phase**: `glab issue list -F json` for open issues with a `blocker:` label whose description starts with `Part of #<phase>`.
 - **Resolve a blocker**: `glab issue note <n> --message "<result>"`, then `glab issue close <n>`.
 
 ## Wayfinding operations

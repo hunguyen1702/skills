@@ -1,7 +1,7 @@
 ---
 name: shape
-description: Frame a request wide, then route it to a roadmap of phases or a single spec; or resume a plan from its checkpoint, phase, or blocker issue.
-argument-hint: "<request | phase, checkpoint, or blocker issue>"
+description: Frame a request wide, then route it to a roadmap of phases or a single spec; or resume a plan from its phase or checkpoint issue.
+argument-hint: "<request | phase or checkpoint issue>"
 disable-model-invocation: true
 ---
 
@@ -14,8 +14,8 @@ The issue tracker and its labels should have been provided to you. If not, tell 
 ## Start
 
 - Given a request, start at Frame.
-- Given a `plan:phase` ticket, load the "checkpoint" skill and resume from the phase's latest open checkpoint. With no checkpoint yet, check that every phase it depends on is done, then load the "spec-design" skill: the phase's boundary and acceptance evidence are its frame.
-- Given a checkpoint or blocker issue, load the "checkpoint" skill and resume.
+- Given a `plan:phase` ticket, resume from the phase's checkpoint when it has one. With no checkpoint, check that every phase it depends on is done, then load the "spec-design" skill: the phase's boundary and acceptance evidence are its frame.
+- Given a checkpoint issue, resume from it: read its body and the answers of the blocker tickets it links, tell the user which blockers are still open, then load the skill its `checkpoint:` label names, carrying the body as the session's starting state.
 - Given any other issue, treat its body as the request.
 
 ## Glossary
@@ -32,7 +32,7 @@ The issue tracker and its labels should have been provided to you. If not, tell 
 
 **Fog**: an area you know must be decided but cannot yet phrase, because the question's wording changes with the answer to an open question. Test: if writing the question forces you to assume an answer still open, it is fog. Writing it as a question anyway settles that answer silently.
 
-**Blocker**: an open question that needs work outside the round: research outside this repo, a prototype, or a task. The "checkpoint" skill creates and resolves it.
+**Blocker**: an open question that needs work outside the round: research outside this repo, a prototype, or a task. See Blockers.
 
 ## Frame
 
@@ -58,9 +58,21 @@ Recommend **spec** otherwise. Then load the chosen skill, "roadmap-breakdown" or
 After each user answer, before you ask, research, or run anything else:
 
 - Tag every open question as answerable now, waiting on a running lookup, blocked by a named question or blocker, or fog.
-- Pick the next move: ask the next round when a question is answerable now; when the round raised a prototype or task blocker, or the user stops or hands off, load the "checkpoint" skill to save; when every open question is blocked, save a checkpoint, give the user the command for each blocker, and end the session.
+- Pick the next move: ask the next round when a question is answerable now; when the round raised a blocker, propose its ticket as Blockers says; when every open question is blocked, tell the user what each waits on and end the session.
 
-The planning skill you hand off to keeps this rule for its own rounds.
+The planning skill you hand off to keeps this rule and Blockers for its own rounds.
+
+## Blockers
+
+A fact inside this repo is not a blocker: a sub-agent looks it up during the round. For any other blocker, propose a ticket to the user, naming its type, the question, and why the plan waits on it. Create it only when the user agrees. Pick the type by what resolves it:
+
+- **Research** (agent alone): a fact that lives outside this repo, in docs, third-party APIs, or other knowledge bases. Resolved with the "scout" skill.
+- **Prototype** (with the user): a question only building something can answer, such as whether a state model holds, how a UI should look, or whether a library fits. Resolved with the "probe" skill.
+- **Task** (agent alone, or a checklist for the user): work that must happen before a decision can be made, with nothing to decide, such as provisioning access or moving data so its shape can be seen. Resolved when the work is done; the answer records what was done and the facts later decisions need.
+
+The ticket's body holds the question, why the plan waits on it, and what a finished answer looks like. Make it a sub-issue of the phase ticket when shaping a phase; otherwise it stands alone. Link it from the question in the session log's Open Questions.
+
+After creating it, suggest the user resolve it in its own session and come back to this plan with the answer. Add that, if they will not continue soon, the "checkpoint" skill saves the plan to the tracker. Keep planning the questions the blocker does not block. When the answer arrives, bring the questions it blocked into the next round.
 
 ## Logging the session
 

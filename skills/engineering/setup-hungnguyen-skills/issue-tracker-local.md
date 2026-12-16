@@ -22,11 +22,11 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 Used by the "shape", "checkpoint", "roadmap-breakdown", and "spec-design" skills. A **plan** is a folder; checkpoints, blockers, phases, and specs are files in it.
 
-- **Checkpoint**: `.scratch/<plan>/checkpoints/NN.md`, numbered from `01`, with a `Labels:` line (`checkpoint:shape`, `checkpoint:roadmap-breakdown`, or `checkpoint:spec-design`), a `Status:` line (`open`/`closed`), and, when shaping a phase, a `Part of: <phase file>` line. A new checkpoint starts with `Supersedes: NN`; set the old one to `Status: closed`.
-- **Child ticket**: `.scratch/<plan>/issues/NN-<slug>.md`, numbered from `01`, with a `Labels:` line (`blocker:research`, `blocker:prototype`, `blocker:task`, or `plan:phase`), a `Part of:` line naming its checkpoint or roadmap, and a `Status:` line (`open`/`resolved`). The roadmap is `.scratch/<plan>/roadmap.md`; a phase's spec is a file with `Part of: <phase file>`.
+- **Checkpoint**: `.scratch/<plan>/checkpoint.md`, or `.scratch/<plan>/checkpoint-<phase>.md` when shaping a phase, with a `Labels:` line (`checkpoint:shape`, `checkpoint:roadmap-breakdown`, or `checkpoint:spec-design`), a `Status:` line (`open`/`closed`), and, when shaping a phase, a `Part of: <phase file>` line. A save rewrites the file.
+- **Child ticket**: `.scratch/<plan>/issues/NN-<slug>.md`, numbered from `01`, with a `Labels:` line (`blocker:research`, `blocker:prototype`, `blocker:task`, or `plan:phase`), a `Part of:` line naming its phase or roadmap (a blocker outside a phase has none), and a `Status:` line (`open`/`resolved`). The roadmap is `.scratch/<plan>/roadmap.md`; a phase's spec is a file with `Part of: <phase file>`.
 - **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Latest checkpoint**: the highest-numbered checkpoint with `Status: open`, under the phase when there is one.
-- **Open blockers of a checkpoint**: scan `.scratch/<plan>/issues/` for files with a `blocker:` label, `Part of:` that checkpoint, and `Status: open`.
+- **Checkpoint of a phase**: the checkpoint file with `Part of:` that phase and `Status: open`.
+- **Open blockers of a phase**: scan `.scratch/<plan>/issues/` for files with a `blocker:` label, `Part of:` that phase, and `Status: open`.
 - **Resolve a blocker**: append the result under an `## Answer` heading, then set `Status: resolved`.
 
 ## Wayfinding operations

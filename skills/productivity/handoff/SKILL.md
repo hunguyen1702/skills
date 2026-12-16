@@ -15,6 +15,6 @@ Redact any sensitive information, such as API keys, passwords, or personally ide
 
 If the user passed arguments, treat them as a description of what the next session will focus on and tailor the doc accordingly.
 
-When the session is planning with the "shape", "roadmap-breakdown", or "spec-design" skill, load the "checkpoint" skill and save a checkpoint first. The handoff then points to that checkpoint issue and the command that resumes it, and holds only what the checkpoint does not.
+When the session is planning with the "shape", "roadmap-breakdown", or "spec-design" skill, name the one running now as the skill the next session loads to continue the plan, and link every open blocker ticket and the plan's checkpoint, if it has one.
 
 Reference the session log by path when the session keeps one, and every other log file the conversation produced or used, such as debug logs or test output saved to a file. Write into the handoff document only what those logs do not already hold, so the next agent reads each fact from one source instead of two copies that can drift apart.

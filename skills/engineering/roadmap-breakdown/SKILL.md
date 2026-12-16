@@ -59,7 +59,7 @@ Questions this phase owns, not yet asked.
 Status: not refined
 ```
 
-Close the latest checkpoint with a comment that links the roadmap. Then give the user the command to shape the first phase with no open dependency (`/shape <phase>`), and end the session.
+When the plan has a checkpoint, close it with a comment that links the roadmap. Then give the user the command to shape the first phase with no open dependency (`/shape <phase>`), and end the session.
 
 Done when the roadmap and every phase ticket are published, and the user has the command for the first phase.
 

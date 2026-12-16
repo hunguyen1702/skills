@@ -35,11 +35,11 @@ When the user confirms the convergence round:
 
 1. Load the "to-spec" skill. Publish the spec as its own issue: a sub-issue of the phase ticket when shaping a phase, standing alone otherwise.
 2. Load the "review-spec" skill on the published spec.
-3. Close the latest checkpoint with a comment that links the spec. When shaping a phase, set the phase ticket's status line to `Status: shaped` with a link to the spec.
+3. When the plan has a checkpoint, close it with a comment that links the spec. When shaping a phase, set the phase ticket's status line to `Status: shaped` with a link to the spec.
 
 Then end the session; the user calls `/to-tickets` on the spec when ready.
 
-Done when the spec is published and reviewed, the checkpoint is closed, and a phase ticket, if any, links the spec.
+Done when the spec is published and reviewed, the checkpoint, if any, is closed, and a phase ticket, if any, links the spec.
 
 ## Logging the session
 
