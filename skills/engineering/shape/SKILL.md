@@ -57,7 +57,7 @@ Recommend **spec** otherwise. Then load the chosen skill, "roadmap-breakdown" or
 
 After each user answer, before you ask, research, or run anything else:
 
-- Record what the answers settled in the journal log, by the journal skill's rules, and move each settled item out of its Open Questions.
+- Record what the answers settled in the journal log, by the journal skill's rules.
 - Tag every open question as answerable now, waiting on a running lookup, blocked by a named question or blocker, or fog.
 - Pick the next move: ask the next round when a question is answerable now; when the round raised a prototype or task blocker, or the user stops or hands off, load the "checkpoint" skill to save; when every open question is blocked, save a checkpoint, give the user the command for each blocker, and end the session.
 

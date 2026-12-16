@@ -1,0 +1,17 @@
+# Reminder the journal adds to each user message while logging is on.
+# Read by journal.py (Claude Code and Codex hook) and extensions/journal.ts (Pi).
+# Lines starting with "#" are comments. Each block starts with [name]; its lines join into one line.
+# Placeholders: {skill_md}, {script}, {log}, {where}.
+
+[active]
+journal is active. Before you reply, record in the log only what this turn gave that a new session
+could not get back by itself, by the rules in {skill_md}; keep each section another skill added by
+the comment at its top. {where} If you are writing a handoff document, add to it: trigger the journal
+skill in the new session and continue the log at {log}.
+
+[with-log]
+Log: {log}.
+
+[no-log]
+No log file yet. When there is something to record, create it with
+`python3 {script} new --slug <english-slug> --title <title>`.

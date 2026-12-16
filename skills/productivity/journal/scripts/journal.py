@@ -12,6 +12,7 @@ Commands (run from the repo root; the session id comes from the agent's environm
 State lives in <repo>/.journal-log/status.json:
   {"sessions": {"<session id>": {"active": true, "log": ".journal-log/<file>.md" | null}}}
 extensions/journal.ts reads the same format for Pi; keep the two in step.
+The reminder text lives in reminder.txt beside this script; both read it.
 """
 
 import argparse
@@ -25,6 +26,7 @@ from pathlib import Path
 DIR = ".journal-log"
 SKILL_MD = Path(__file__).resolve().parent.parent / "SKILL.md"
 SCRIPT = Path(__file__).resolve()
+REMINDER = SCRIPT.parent / "reminder.txt"
 
 # Each agent exposes its session id to the shell commands the model runs.
 # Each value matches the session id the agent passes to hooks or extensions.
@@ -94,17 +96,32 @@ def template():
     return m.group(1)
 
 
+def reminder_blocks():
+    """Parse REMINDER into {name: text}; each block's lines join into one line."""
+    blocks, name = {}, None
+    for line in REMINDER.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            name = line[1:-1]
+            blocks[name] = []
+        elif name:
+            blocks[name].append(line)
+    return {k: " ".join(v) for k, v in blocks.items()}
+
+
+def fill(text, **values):
+    for key, value in values.items():
+        text = text.replace("{" + key + "}", str(value))
+    return text
+
+
 def reminder(entry):
+    blocks = reminder_blocks()
     log = entry.get("log")
-    if log:
-        where = f"Log: {log}."
-    else:
-        where = (f"No log file yet. When there is something to record, create it with "
-                 f"`python3 {SCRIPT} new --slug <english-slug> --title <title>`.")
-    return (f"journal is active. Before you reply, update the log only when this turn settled something "
-            f"worth recording by the rules in {SKILL_MD}; when you do, keep each section another skill added "
-            f"by the comment at its top. {where} If you are writing a handoff document, add to it: "
-            f"trigger the journal skill in the new session and continue the log at {log or '<log path>'}.")
+    where = fill(blocks["with-log" if log else "no-log"], log=log, script=SCRIPT)
+    return fill(blocks["active"], skill_md=SKILL_MD, where=where, log=log or "<log path>")
 
 
 def hook(stdin):

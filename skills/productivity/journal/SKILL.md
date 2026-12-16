@@ -1,18 +1,18 @@
 ---
 name: journal
-description: Log the session's findings, decisions, and open questions turn by turn into <repo>/.journal-log/. Pass "off" to stop.
+description: Keep a log in <repo>/.journal-log/ that a new session can pick the work up from, holding what it could not get back by itself - the user's decisions, what the user told you, and open questions - written turn by turn. Pass "off" to stop.
 argument-hint: "[off | <log path>]"
 ---
 
 # Journal
 
-Record the session while its full context is still in front of you. A summary written at the end drops the findings and rationale that whoever reads the log later needs, so log each turn as it happens. The session can be of any kind: planning a feature, debugging, researching options, or learning a concept.
+The log is temporary memory for moving the work to a new session when the current one has grown too long or lost quality. A new agent starts with the log, the repo, and whatever it can look up, so the log holds only what it cannot get back on its own. Write it turn by turn, while the context behind each entry is still in front of you; a summary written at the end drops the reasons.
 
-`<journal>` below means the folder containing this file. `<script>` means `python3 <journal>/scripts/journal.py`; run it from the repo root. The script records on/off per session in `.journal-log/status.json`, reading the session id from the agent's environment. While logging is on, a hook (on Pi, an extension) adds a reminder to every user message, so logging survives a long session.
+`<journal>` below means the folder containing this file. `<script>` means `python3 <journal>/scripts/journal.py`; run it from the repo root. The script records on/off per session in `.journal-log/status.json`, reading the session id from the agent's environment. While logging is on, a hook (on Pi, an extension) adds the reminder in `<journal>/scripts/reminder.txt` to every user message, so logging survives a long session.
 
 ## When the skill is loaded
 
-**With `off`**: check the conversation for decisions, findings, or open questions not yet in the log and add them. Then run `<script> off` and tell the user the log path. Never delete the log, and add no summary or conclusion: the log records information, not verdicts.
+**With `off`**: check the conversation for anything the rules below say to record that is not yet in the log, and add it. Then run `<script> off` and tell the user the log path. Never delete the log, and add no summary or conclusion: the log records information, not verdicts.
 
 **Otherwise**, run `<script> on` first, whether the user invoked the skill or another skill loaded it; without it no reminder fires on later turns. Then find the log to continue, in this order:
 
@@ -26,11 +26,23 @@ With no log to continue, judge whether the conversation already holds something 
 
 ## Every turn while logging is on
 
-Update the log before you reply, so the reply ends the turn and no turn ends before its entry is written. Update it only when the turn settled something that changes or constrains the session's work: someone continuing the work without that entry would go wrong or have to ask again. That covers findings, decisions, questions the user has not answered yet, and the user's view on the work's direction, even before anything is decided. A turn that only helped the user follow along records nothing, however useful the answer, such as explaining existing code, confirming the user's understanding, or clarifying your last reply. When the user says to log a turn or not to, do that. Record the substance, not a transcript of the exchange.
+Update the log before you reply, so the reply ends the turn and no turn ends before its entry is written. Record only what a new agent could not get back by itself:
 
-Adding an entry needs none of the log's content: edit it in under its section heading. Read a section only when you change an entry already in it, such as superseding a decision or moving an open question, and read the whole log only when you attach to it. When your file-edit capability requires a read before editing, reading the first few lines satisfies it.
+- The user's decisions with their reasons, and the options the user rejected, so they are not proposed again.
+- What the user told you: knowledge, hints, constraints, their view on the work's direction, and what you found by following their lead.
+- Corrections: where you looked again and found something different from what the log says.
+- Approaches tried and ruled out, with the reason, so they are not tried again.
+- Questions still open.
 
-Record only what bears on the user's questions, problems, and decisions. Leave out what a model could infer again by reading the code or the repo, such as lists of files and lines or counts a search would return; record the conclusion and its reason instead. Keep each entry to a few sentences; when the detail runs longer, put it in a file or issue and point to it. Each entry stands on its own: write what was settled, not a pointer such as "as in Q6", so a reader of one entry needs no other. A session may have few or no decisions, as when debugging or learning; then the findings carry the log.
+Leave out the rest: what a new agent can find again in the code, the repo, an issue, or a lookup; your explanations to the user, and the user's requests to explain; progress and next steps, which a handoff or checkpoint carries; and the content of what the work produced, such as a spec, tickets, or a PR, whose link goes in References. Put research that took real effort in its own file and point to it. When the user says to log a turn or not to, do that.
+
+Adding an entry needs none of the log's content: edit it in under its section heading. When an entry settles or replaces others, change them in the same update: delete a settled question from Open Questions, and delete a replaced decision, saying in the new entry what it replaces and why, so a new session does not return to it. Read a section only when you change an entry in it, and the whole log only when you attach to it. When your file-edit capability requires a read before editing, reading the first few lines satisfies it.
+
+## Writing entries
+
+Write each entry as `- **<title>**: <content>`, where the title names the item in a few plain words. Refer to an entry by its title, in the log and when you mention it to the user, and number nothing: a code such as D7 means nothing to the user once a session runs long.
+
+Write full sentences with the conclusion first, a few sentences per entry; put longer detail in a file and point to it. Each entry stands on its own, so a reader of one entry needs no other. Mark what the user said that you have not checked.
 
 ## Log template
 
@@ -50,11 +62,11 @@ Record only what bears on the user's questions, problems, and decisions. Leave o
 ## References
 ```
 
-- **Objective**: what the session is for: the feature to plan, the bug to fix, the question to answer, the topic to learn. Update it when the scope changes.
-- **Key Findings**: verified facts the session established, from research, comparisons, experiments, or hypotheses ruled out. One line each: the question the user asked or the problem that raised it, the finding, and its source.
-- **Decisions**: what the user chose, such as a design, a fix, or a tool, each with its rationale. When a later decision replaces one, keep the old entry, mark it superseded by the new one, and give the reason for the change.
-- **Open Questions**: only the questions still open now, each with the options on the table and any status tag a planning skill gives it. When one settles, delete it here and record the outcome in Decisions or Key Findings, so each item lives in one place. Progress and next steps belong in a checkpoint or handoff, not here.
-- **References**: code paths, documents, URLs, and commit hashes the findings and decisions cite.
+- **Objective**: what the session is for now: the feature to plan, the bug to fix, the question to answer. Rewrite it when the scope changes; a scope change the user decided goes in Decisions.
+- **Key Findings**: facts a new agent could not get back by itself: from the user, from following the user's lead, corrections, and approaches ruled out. Each names its source: the user, or where you checked.
+- **Decisions**: what the user chose, such as a design, a fix, or a tool, each with its reason and the options the user rejected.
+- **Open Questions**: only the questions still open now, each with the options on the table and any status tag another skill gives it.
+- **References**: links to the documents, issues, PRs, commits, and files the entries rest on, including what the work produced.
 
 Keep comparison tables as tables. Edit the existing file in place with your file-edit capability, not a script, so each change stays visible to the user; never rewrite it from memory, which loses entries.
 

@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -97,5 +98,14 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # bad input never breaks the hook
     assert run("hook", stdin="not json") == (0, "")
+
+    # the reminder comes from reminder.txt with every placeholder filled, with or without a log
+    for entry in ({"active": True, "log": rel}, {"active": True, "log": None}):
+        text = journal.reminder(entry)
+        assert text.startswith("journal is active."), text
+        assert not re.search(r"\{\w+\}", text), text
+        assert "\n" not in text, text
+    assert str(journal.SKILL_MD) in journal.reminder({"log": rel})
+    assert f"{journal.SCRIPT} new" in journal.reminder({"log": None})
 
 print("ok")

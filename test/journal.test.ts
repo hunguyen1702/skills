@@ -50,6 +50,16 @@ describe("journal extension", () => {
 		expect((await sectionsFor("s1")).journal).toContain("No log file yet");
 	});
 
+	it("fills every placeholder of reminder.txt, with or without a log", async () => {
+		for (const log of [".journal-log/a.md", null]) {
+			writeStatus({ s1: { active: true, log } });
+			const text = (await sectionsFor("s1")).journal;
+			expect(text).toMatch(/^journal is active\./);
+			expect(text).not.toMatch(/\{\w+\}/);
+			expect(text).not.toContain("\n");
+		}
+	});
+
 	it("stays silent once logging is off", async () => {
 		writeStatus({ s1: { active: false, log: ".journal-log/a.md" } });
 		expect(await sectionsFor("s1")).toEqual({});

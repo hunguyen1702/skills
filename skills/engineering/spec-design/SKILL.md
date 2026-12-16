@@ -22,17 +22,17 @@ When you close the round in which the first decision settles, add a `## Decision
 ````markdown
 ## Decision Map
 
-<!-- One node per settled decision: ID["type: what was settled"]. Declare nodes first, then edges A --> B where B builds on A. Reshape freely; dropped and superseded decisions stay out. The node is an index: the decision, its reason, and its detail live in the log's Decisions. Types: goal, scope, requirement, business, contract, technical, testing, left. -->
+<!-- One node per settled decision: nN["type: <the decision's title in Decisions>"]. nN (n1, n2, ...) is a map-only ID that appears nowhere else in the log or the chat. Declare nodes first, then edges A --> B where B builds on A. Reshape freely; dropped and superseded decisions stay out. The node is an index: find the decision, its reason, and its detail by its title in the log's Decisions. Types: goal, scope, requirement, business, contract, technical, testing, left. -->
 
 ```mermaid
 flowchart TD
-  G1["goal: ..."]
-  R1["requirement: ..."]
-  G1 --> R1
+  n1["goal: ..."]
+  n2["requirement: ..."]
+  n1 --> n2
 ```
 ````
 
-- One node per settled decision, left decisions included. The label says what was settled in a few words, quoted so brackets and colons do not break the syntax.
+- One node per settled decision, left decisions included. The label is the type and the decision's title in Decisions, word for word, so a search for the title finds both; quote it so brackets and colons do not break the syntax.
 - Types: `goal`, `scope` (out and deferred items too), `requirement` (behaviour a user or caller sees), `business` (a domain rule or invariant), `contract` (agreed behaviour that more than one outcome relies on), `technical`, `testing` (where the tests run), `left`.
 - Draw `A --> B` when B was decided on the basis of A.
 - Reshape when you close each round: merge, split, relabel, and rewire nodes so the map shows the plan as it stands. Keep the ID of every node that survives.
