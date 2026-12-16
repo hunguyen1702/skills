@@ -24,6 +24,11 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/productivity/journal/scripts/journal.py\" hook",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/engineering/shape/scripts/context_watch.py\" hook",
+            "timeout": 5
           }
         ]
       }

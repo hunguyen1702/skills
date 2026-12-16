@@ -4,7 +4,7 @@ Shape, spec-design, and roadmap-breakdown log a planning session the same way, s
 
 ## Start the log
 
-When the skill starts, load the "journal" skill unless it is already logging this session.
+When the skill starts, load the "journal" skill unless it is already logging this session. Then run `python3 <shape>/scripts/context_watch.py on`, where `<shape>` is the folder containing this file, so a hook warns the user each turn once the session's context passes 250K tokens.
 
 ## Record each answer
 
