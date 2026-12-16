@@ -1,36 +1,44 @@
 ---
 name: auto-implement-spec
 description: "Implement every ticket of a spec, review and fix each ticket in its own loop before it merges, and open one PR ready for review."
-argument-hint: "<spec> [--max-rounds N]"
+argument-hint: "<spec> [--strict] [--max-rounds N]"
 disable-model-invocation: true
 ---
 
 # Auto Implement Spec
 
-Build a whole spec as many auto-implement runs at once: every ticket gets through its own review loop before it merges into the integration branch, and the user is pulled in only for the ticket that needs them.
+Build a whole spec as many auto-implement runs at once, get its work through a review loop, and pull the user in only when a finding needs them.
 
-Follow every section of [SPEC-IMPLEMENTATION.md](../implement-spec/SPEC-IMPLEMENTATION.md), with the review below between building a ticket and merging it.
+Follow every section of [SPEC-IMPLEMENTATION.md](../implement-spec/SPEC-IMPLEMENTATION.md), with the review of the mode below.
 
 ## Never block on the human
 
 Work by [NEVER-BLOCK-ON-THE-HUMAN.md](../auto-implement/NEVER-BLOCK-ON-THE-HUMAN.md) for the whole run.
 
-## Review each ticket before it merges
+## Choose the mode
 
-When an implementer reports its ticket done, follow [REVIEW-LOOP.md](../auto-implement/REVIEW-LOOP.md) on that ticket's worktree, with the integration branch as the fixed point: the implementer merged its tip in, so the diff holds this ticket's work only. `--max-rounds` applies to each ticket.
+Run in **strict mode** when the user passes `--strict` or asks in words for each ticket to be reviewed before it merges. Otherwise run in **default mode**. `--max-rounds` applies to each review loop the mode runs.
 
-Have each round's findings handled by a fresh fixer subagent with a fresh context window in the ticket's worktree, briefed with the review report, the ticket, and the spec. Have it return escalated findings to you instead of asking the user, since a subagent cannot reach them. When you cannot start subagents, handle the findings in this session.
+## Handle the findings
+
+Have each round's findings handled by a fresh fixer subagent with a fresh context window in the worktree under review, briefed with the review report, the ticket or tickets under review, and the spec. Have it return escalated findings to you instead of asking the user, since a subagent cannot reach them. When you cannot start subagents, handle the findings in this session.
+
+## Default mode: review the whole spec once
+
+Build and merge every ticket without review. Then follow [REVIEW-LOOP.md](../auto-implement/REVIEW-LOOP.md) on the worktree holding the integration branch, with the commit the integration branch started from as the fixed point, so the review sees the whole spec's work. Wherever it asks for the ticket, pass every ticket of the spec.
+
+## Strict mode: review each ticket before it merges
+
+When an implementer reports its ticket done, follow [REVIEW-LOOP.md](../auto-implement/REVIEW-LOOP.md) on that ticket's worktree, with the integration branch as the fixed point: the implementer merged its tip in, so the diff holds this ticket's work only.
 
 A ticket whose loop ends clean goes to the merger. Tickets review independently, so one ticket's loop never holds up another's.
-
-## A ticket that needs the user
 
 When a ticket's loop ends any other way (an escalated finding, the round limit with fixes left, or no progress), pause that ticket and every ticket it blocks, and tell the user at once: the ticket, why its loop stopped, and the questions to answer. Keep building and reviewing the tickets that do not depend on it. Once the user answers, carry the ticket on from where it paused.
 
 ## Finish
 
-When every ticket is merged, push the integration branch and open a PR ready for review against the default branch, with a body written by the "pr" skill. Link every ticket so that merging the PR closes them.
+When every ticket is merged and every review loop ended clean, push the integration branch and open a PR ready for review against the default branch, with a body written by the "pr" skill. Link the spec so that merging the PR closes it, and list the tickets without a closing keyword, since each closed when it merged.
 
-While any ticket is unmerged, open no PR. Report the paused tickets with their open findings.
+Otherwise open no PR. Report the paused tickets, or why the default-mode loop ended, with their open findings.
 
 Either way, report the tickets merged, the follow-up issues created, and the rejected and nit findings left unfixed.
