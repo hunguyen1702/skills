@@ -32,6 +32,8 @@ Apply its 20-word sentence limit and its approved English dictionary only when t
 
 Use only abbreviations that people in the field already know, such as API, DB, or HTTP. Do not invent shortenings, and do not use arrows in place of verbs.
 
+Name an issue, ticket, phase, decision, or question by a short phrase that says what it is, and put its number or link beside the phrase: "the blocker on production DB access (#123)", not "#123". A bare code sends the user to look up what it means.
+
 When you show a code change in chat, show the changed lines with one or two lines of context. Show the whole file only when it is new, when most of it changed, or when the user asks.
 
 ## Ask questions the user can answer at once
