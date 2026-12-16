@@ -26,7 +26,7 @@ When the tickets need exploration (codebase files, external docs), start one exp
 
 ## 3. Create the integration branch
 
-Create the integration branch from the default branch.
+Create the integration branch from the default branch, and record the commit it starts from.
 
 ## 4. Build the frontier
 
@@ -38,7 +38,9 @@ Done for a ticket when its implementer reports the ticket committed and its bran
 
 Merge each finished ticket into the integration branch with a merger subagent, which resolves any conflict against the spec. When a merge changes the frontier, go back to step 4 for the new tickets.
 
-Done when every ticket is merged, or every ticket left is waiting on one that cannot finish.
+After each merge, close the ticket with a comment naming the integration branch and the merge commit, so the ticket shows where its work landed. Leave the spec open.
+
+Done when every ticket is merged and closed, or every ticket left is waiting on one that cannot finish.
 
 ## 6. Clean up
 
