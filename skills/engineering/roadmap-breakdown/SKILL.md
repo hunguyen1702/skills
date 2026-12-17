@@ -31,7 +31,7 @@ The roadmap is done when all of these hold:
 - Every phase is final, and has its dependencies, its acceptance evidence, and its deferred questions.
 - No open question would change the phase table.
 
-Then run a convergence round in the grilling format: the phase table, with each phase's one-line intent, in, deferred, and dependencies. When the user confirms, publish.
+Then run a convergence round in the grilling format: the phase table, with each phase's one-line intent, in, deferred, and dependencies. When the user confirms, stop the log as [PLANNING-LOG.md](../shape/PLANNING-LOG.md) says, then publish.
 
 ## Publish
 

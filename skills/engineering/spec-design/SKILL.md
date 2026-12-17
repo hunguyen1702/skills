@@ -31,7 +31,7 @@ When the user answers the convergence round with input that reshapes the tree, a
 
 ## Hand off
 
-When the user confirms the convergence round:
+When the user confirms the convergence round, stop the log as [PLANNING-LOG.md](../shape/PLANNING-LOG.md) says, then:
 
 1. Load the "to-spec" skill. Publish the spec as its own issue: a sub-issue of the phase ticket when shaping a phase, standing alone otherwise.
 2. Load the "review-spec" skill on the published spec.

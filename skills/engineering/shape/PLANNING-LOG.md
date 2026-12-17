@@ -10,6 +10,10 @@ When the skill starts, load the "journal" skill unless it is already logging thi
 
 After each user answer, before you ask, research, or run anything else, record what the answer settled, by the journal skill's rules. A question that must wait for a later planning step goes in the log's Open Questions.
 
+## Stop the log
+
+When the user confirms the convergence round, load the "journal" skill with `off` before you publish anything. From then on the published spec or roadmap is the plan's record, so the log stops before the publishing skills run: a change settled after this point, such as a fix from "review-spec", goes into the published issue, not the log. The log file stays, and "to-spec" still reads it.
+
 ## Keep the decision map
 
 When you close the round in which the first decision settles and the log has no `## Decision Map` section, add one after `## Decisions`, starting with the comment below. The comment carries the rules, so any later reader can keep or read the map:
