@@ -1,0 +1,5 @@
+interface:
+  display_name: "Be Short"
+  short_description: "Answer only the question, short and on point"
+policy:
+  allow_implicit_invocation: false
