@@ -16,11 +16,22 @@ Find every `{{name}}` of the repo in tracked files and show the user what you wo
 
 Ask which areas to rescan (recommend the ones the user named, or all of them when they named none). Survey their repos per `references/survey.md`, then show the difference against the current map: new edges, edges whose evidence is gone, changed descriptions. Write only what the user approves.
 
-## Relink child skills
+## Relink child skills, plugins, and MCP servers
 
-The home repo reaches child skills through symlinks in its own `.claude/skills/` and `.agents/skills/`, named `<repo>--<skill>` and listed in `.git/info/exclude`, because agents load skills live only from the folders of their working directory. `load` links one repo's skills; `link-skills` links every repo's, and with names, only theirs. Run `link-skills` when the home repo was cloned fresh, when child repos added or dropped skills, or when the update copied a newer script. It needs no draft: it writes only links and exclude lines it owns.
+Agents load skills, plugins, and MCP servers only from their working directory, so the home repo carries copies of each child repo's:
 
-Report what it linked, unlinked, and skipped. A `skipped` line names a file minimap did not create; leave it and tell the user. When it created a skill folder, tell the user to restart open agent sessions once, so they watch the new folder.
+- Skills become symlinks in `.claude/skills/` and `.agents/skills/`, named `<repo>--<skill>`.
+- Plugins and MCP servers become entries in the same kind of config file in the home repo, with relative paths made absolute. Claude plugins go to `.claude/settings.local.json`.
+
+None of it reaches git: links and config files are listed in `.git/info/exclude`, and the pre-commit hook blocks a config file that holds linked entries. `load` links one repo; `link` links every repo, and with names, only theirs. Run `link` when the home repo was cloned fresh, when child repos changed their skills, plugins, or MCP servers, or when the update copied a newer script. It needs no draft: it changes only links and entries it added, and the home repo's own entry wins every name clash.
+
+Report each `linked`, `added`, `updated`, `unlinked`, `removed`, and `skipped` line. Act on the `skipped` ones:
+
+- A file or folder minimap did not create, or a name the home repo already uses: leave it and tell the user.
+- A config file tracked by git: tell the user that linked entries can carry local paths and secrets, so that file is skipped until they run the `git rm --cached` command the line shows. On every other clone, the next pull deletes the file from disk and `link` writes it again.
+- A plugin whose marketplace is unknown, or Codex config on python older than 3.11: pass the reason on.
+
+New plugins and MCP servers take effect in a new agent session. When `link` created a skill folder, tell the user to restart open agent sessions once, so they watch the new folder.
 
 ## Add or edit knowledge
 

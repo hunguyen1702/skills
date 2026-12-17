@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Self-check for minimap.py. Run: python3 skills/productivity/minimap/scripts/test_minimap.py"""
 
+import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -10,8 +12,9 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parent / "minimap.py"
 
 
-def run(*args, cwd, ok=True):
-    r = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=cwd, capture_output=True, text=True)
+def run(*args, cwd, ok=True, env=None):
+    r = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=cwd, capture_output=True, text=True,
+                       env={**os.environ, **(env or {})})
     if ok and r.returncode != 0:
         raise AssertionError(f"{args} failed: {r.stderr}")
     return r
@@ -74,6 +77,8 @@ def main():
         assert "ghost" not in (home / "repos.example").read_text()
 
         check_link_skills(tmp)
+        check_link_config(tmp)
+        check_allow_paths(tmp)
         check_prepare_restore(tmp)
     print("ok")
 
@@ -114,7 +119,6 @@ def check_link_skills(tmp):
 
     # Update: a new child skill links, a removed one unlinks, a rerun is idempotent.
     skill(api / ".claude/skills", "migrate")
-    import shutil
     shutil.rmtree(api / ".agents/skills/lint")
     o = run("link-skills", cwd=home).stdout
     assert "linked .claude/skills/api--migrate" in o and "unlinked .agents/skills/api--lint" in o, o
@@ -139,6 +143,159 @@ def check_link_skills(tmp):
     assert not list((home / ".claude/skills").glob("api--*"))
     excl = (home / ".git/info/exclude").read_text()
     assert "api--" not in excl, excl
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data))
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def check_link_config(tmp):
+    # HOME points at an empty folder, so the user's own marketplaces never leak in.
+    env = {"HOME": str(tmp / "fakehome")}
+    home = tmp / "home3"
+    run("install", str(home), cwd=tmp)
+    write_json(home / ".claude/settings.json", {"enabledPlugins": {"shared@home-market": True},
+                                                "extraKnownMarketplaces": {"home-market": {"source": {"source": "github", "repo": "a/b"}}}})
+    git("add", ".", cwd=home); git("commit", "-qm", "init", cwd=home)
+
+    api = tmp / "api3"
+    api.mkdir(); git("init", "-q", cwd=api)
+    write_json(api / ".mcp.json", {"mcpServers": {
+        "local": {"command": "./bin/server", "args": ["--root", "${CLAUDE_PROJECT_DIR:-.}", "../x.js", "plain"],
+                  "env": {"TOKEN": "s3cret-value"}},
+        "docs": {"type": "http", "url": "https://docs.example.com/mcp"},
+    }})
+    write_json(api / ".claude/settings.json", {
+        "enabledPlugins": {"tool@api-market": True, "shared@home-market": False, "lost@nowhere": True},
+        "extraKnownMarketplaces": {"api-market": {"source": {"source": "directory", "path": "./plugins"}}},
+    })
+    write_json(api / ".pi/mcp.json", {"mcpServers": {"pi-srv": {"command": "./run.sh", "cwd": "tools"}}})
+    write_json(api / ".pi/settings.json", {"packages": ["npm:pi-thing@1", "./ext", {"source": "../shared", "skills": []}]})
+    run("set", "api", str(api), cwd=home)
+
+    o = run("load", "api", cwd=home, env=env).stdout
+    assert "added .mcp.json mcpServers.local (from api)" in o, o
+    assert "s3cret-value" not in o, "env values must never be printed"
+    mcp = read_json(home / ".mcp.json")["mcpServers"]
+    assert mcp["local"]["command"] == str(api / "bin/server"), mcp
+    assert mcp["local"]["args"] == ["--root", str(api), str(tmp / "x.js"), "plain"], mcp
+    assert "cwd" not in mcp["local"], "Claude entries get no cwd field"
+    local = read_json(home / ".claude/settings.local.json")
+    assert local["enabledPlugins"] == {"tool@api-market": True}, local
+    assert local["extraKnownMarketplaces"]["api-market"]["source"]["path"] == str(api / "plugins"), local
+    assert "skipped .claude/settings.local.json enabledPlugins.shared@home-market (from api): the home repo has its own entry" in o, o
+    assert "enabledPlugins.lost@nowhere: marketplace 'nowhere'" in o, o
+    pi = read_json(home / ".pi/mcp.json")["mcpServers"]["pi-srv"]
+    assert pi == {"command": str(api / "run.sh"), "cwd": str(api / "tools")}, pi
+    pkgs = read_json(home / ".pi/settings.json")["packages"]
+    assert pkgs == ["npm:pi-thing@1", str(api / ".pi/ext"), {"source": str(api / "shared"), "skills": []}], pkgs
+    status = out("status", "--porcelain", "-uall", cwd=home)
+    assert ".mcp.json" not in status and ".pi/" not in status and "settings.local" not in status, status
+
+    # The pre-commit hook blocks a force-added linked file, even when allow-paths lists it.
+    (home / ".minimap/allow-paths").write_text(".mcp.json\n")
+    git("add", "-f", ".mcp.json", cwd=home)
+    r = run("check-paths", cwd=home, ok=False)
+    assert r.returncode == 1 and ".mcp.json: holds plugins or MCP servers linked" in r.stderr, r.stderr
+    # A tracked file is never written; the output says how to untrack it.
+    git("commit", "-qm", "oops", "--no-verify", cwd=home)
+    write_json(api / ".mcp.json", {"mcpServers": {"docs": {"type": "http", "url": "https://docs.example.com/mcp"}}})
+    before = (home / ".mcp.json").read_text()
+    o = run("link", "api", cwd=home, env=env).stdout
+    assert "skipped .mcp.json: tracked by git" in o and "git rm --cached .mcp.json" in o, o
+    assert (home / ".mcp.json").read_text() == before
+    git("rm", "-q", "--cached", ".mcp.json", cwd=home); git("commit", "-qm", "untrack", cwd=home)
+    (home / ".minimap/allow-paths").unlink()
+    # A file the user untracked is excluded even when every child entry is skipped.
+    h2 = tmp / "home3b"
+    run("install", str(h2), cwd=tmp)
+    write_json(h2 / ".mcp.json", {"mcpServers": {"docs": {"type": "http", "url": "https://home"}}})
+    git("add", ".", cwd=h2); git("commit", "-qm", "init", cwd=h2)
+    git("rm", "-q", "--cached", ".mcp.json", cwd=h2)
+    run("set", "api", str(api), cwd=h2)
+    assert "the home repo has its own entry" in run("link", cwd=h2, env=env).stdout
+    assert "?? .mcp.json" not in out("status", "--porcelain", cwd=h2), out("status", "--porcelain", cwd=h2)
+
+    # Sync: a dropped child entry is removed, a changed one updated, the home's own entry kept.
+    m = read_json(home / ".mcp.json"); m["mcpServers"]["mine"] = {"command": "mine"}; write_json(home / ".mcp.json", m)
+    write_json(api / ".mcp.json", {"mcpServers": {"docs": {"type": "http", "url": "https://docs.example.com/v2"}}})
+    o = run("link", cwd=home, env=env).stdout
+    assert "removed .mcp.json mcpServers.local (from api)" in o and "updated .mcp.json mcpServers.docs (from api)" in o, o
+    assert set(read_json(home / ".mcp.json")["mcpServers"]) == {"docs", "mine"}
+    assert "ok .mcp.json mcpServers.docs" in run("link", "api", cwd=home, env=env).stdout
+
+    # A second child with the same server name loses to the first.
+    web = tmp / "web3"
+    web.mkdir(); git("init", "-q", cwd=web)
+    write_json(web / ".mcp.json", {"mcpServers": {"docs": {"type": "http", "url": "https://other"}, "mine": {"command": "x"}}})
+    run("set", "web", str(web), cwd=home)
+    o = run("link", cwd=home, env=env).stdout
+    assert "skipped .mcp.json mcpServers.docs (from web): already linked from api" in o, o
+    assert "skipped .mcp.json mcpServers.mine (from web): the home repo has its own entry" in o, o
+
+    # Removing the repo drops every entry linked from it, and only those.
+    run("remove", "api", cwd=home, env=env)
+    assert set(read_json(home / ".mcp.json")["mcpServers"]) == {"mine"}
+    assert read_json(home / ".claude/settings.local.json")["enabledPlugins"] == {}
+    assert read_json(home / ".pi/settings.json")["packages"] == []
+
+    check_link_codex(tmp, env)
+
+
+def check_link_codex(tmp, env):
+    try:
+        import tomllib
+    except ImportError:
+        print("skip codex checks: needs python>=3.11")
+        return
+    home = tmp / "home4"
+    run("install", str(home), cwd=tmp)
+    (home / ".codex").mkdir()
+    (home / ".codex/config.toml").write_text('# my notes\n[mcp_servers.mine]\ncommand = "mine"\n')
+    svc = tmp / "svc4"
+    (svc / ".agents/plugins").mkdir(parents=True); git("init", "-q", cwd=svc)
+    write_json(svc / ".agents/plugins/marketplace.json", {"name": "svc-local", "plugins": []})
+    (svc / ".codex").mkdir()
+    (svc / ".codex/config.toml").write_text(
+        '[mcp_servers.svc]\ncommand = "./bin/srv"\nargs = ["a"]\nenv = { TOKEN = "s3cret" }\n'
+        '[mcp_servers.mine]\ncommand = "theirs"\n'
+        '[plugins."helper@svc-local"]\nenabled = true\n'
+        '[plugins."ghost@nowhere"]\nenabled = true\n')
+    run("set", "svc", str(svc), cwd=home)
+    o = run("link", cwd=home, env=env).stdout
+    assert "s3cret" not in o, o
+    assert "skipped .codex/config.toml mcp_servers.mine (from svc): the home repo has its own entry" in o, o
+    text = (home / ".codex/config.toml").read_text()
+    assert text.startswith("# my notes\n[mcp_servers.mine]"), text
+    data = tomllib.loads(text)
+    assert data["mcp_servers"]["mine"] == {"command": "mine"}
+    assert data["mcp_servers"]["svc"] == {"command": str(svc / ".codex/bin/srv"), "args": ["a"],
+                                          "env": {"TOKEN": "s3cret"}, "cwd": str(svc)}, data
+    assert data["plugins"] == {"helper@svc-local": {"enabled": True}}, data
+    assert data["marketplaces"]["svc-local"] == {"source": str(svc), "source_type": "local"}, data
+    run("remove", "svc", cwd=home, env=env)
+    assert (home / ".codex/config.toml").read_text() == '# my notes\n[mcp_servers.mine]\ncommand = "mine"\n'
+
+
+def check_allow_paths(tmp):
+    home = tmp / "home5"
+    run("install", str(home), cwd=tmp)
+    (home / ".minimap/allow-paths").write_text("# runbooks\ndocs/plans/*\n*.xlsx\n")
+    (home / "docs/plans/area").mkdir(parents=True)
+    (home / "docs/plans/area/runbook.md").write_text("mkdir ~/runbook\n")  # minimap: allow-path
+    (home / "sheet.xlsx").write_text("binary ~/noise\n")  # minimap: allow-path
+    git("add", ".", cwd=home)
+    r = run("check-paths", cwd=home, ok=False)
+    assert r.returncode == 0, r.stderr
+    (home / "README.md").write_text("Use ~/private\n")  # minimap: allow-path
+    git("add", "README.md", cwd=home)
+    r = run("check-paths", cwd=home, ok=False)
+    assert r.returncode == 1 and "README.md:1" in r.stderr, r.stderr
 
 
 def check_prepare_restore(tmp):

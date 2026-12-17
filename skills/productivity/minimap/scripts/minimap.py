@@ -17,16 +17,23 @@ Subcommands:
   init-paths [--root DIR] [--clone]
                                 fill repos.local from repos.example
   load NAME                     print a repo's instruction files and link
-                                its skills (see link-skills)
-  link-skills [NAME ...]        symlink child skills into this repo's skill
-                                folders, kept out of git; no NAME = all repos
+                                its skills, plugins, and MCP servers (see link)
+  link [NAME ...]               symlink child skills into this repo's skill
+                                folders and copy child plugins and MCP
+                                servers into this repo's agent config files,
+                                all kept out of git; no NAME = all repos.
+                                Alias: link-skills
   check-paths [--all]           fail if a tracked change holds a local path
+                                or a config file holding linked entries;
+                                .minimap/allow-paths lists files to skip
   prepare PATH                  stash a child repo's changes and check out the
                                 latest origin default branch (detached)
   restore PATH                  return a prepared child repo to its prior state
 """
 
 import argparse
+import fnmatch
+import json
 import os
 import re
 import shutil
@@ -50,7 +57,13 @@ SKILL_DIRS = [".claude/skills", ".agents/skills"]
 LINK_SEP = "--"
 EXCLUDE_BEGIN = "# >>> minimap skill links (managed by minimap.py link-skills)"
 EXCLUDE_END = "# <<< minimap skill links"
+CONFIG_EXCLUDE_BEGIN = "# >>> minimap config files (managed by minimap.py link)"
+CONFIG_EXCLUDE_END = "# <<< minimap config files"
+CONFIG_STATE = "minimap-config-links.json"
+TOML_BEGIN = "# >>> minimap entries (managed by minimap.py link; do not edit)"
+TOML_END = "# <<< minimap entries"
 ALLOW_MARK = "minimap: allow-path"
+ALLOW_FILE = ".minimap/allow-paths"
 HOOK_MARK = "# minimap pre-commit hook"
 HOOK = f"""#!/bin/sh
 {HOOK_MARK}
@@ -237,7 +250,7 @@ def cmd_remove(a):
     example.pop(a.name, None)
     write_map(home / LOCAL, local, LOCAL_HEADER)
     write_map(home / EXAMPLE, example, EXAMPLE_HEADER)
-    for line in sync_skill_links(home, {a.name: None}):
+    for line in sync_skill_links(home, {a.name: None}) + sync_config_links(home, {a.name: None}):
         print(line)
     print(f"removed {a.name}; remove its {{{{{a.name}}}}} references from the map by hand")
 
@@ -355,10 +368,15 @@ def cmd_load(a):
         print(f"=== {tag} skills ===")
         print("\n".join(links))
         print(f"=== end {tag} skills ===")
+    config = sync_config_links(home, {name: repo})
+    if config:
+        print(f"=== {tag} plugins and MCP servers (take effect in a new session) ===")
+        print("\n".join(config))
+        print(f"=== end {tag} plugins and MCP servers ===")
     print(f"\n{tag} root: {repo}")
 
 
-# ---------- link-skills ----------
+# ---------- link: skills ----------
 
 def ensure_skill_dirs(home):
     """Create the skill folders up front: agents watch only folders that
@@ -377,28 +395,28 @@ def exclude_file(home):
     return (home / p) if p else None
 
 
-def read_managed_links(path):
+def read_managed_links(path, begin=EXCLUDE_BEGIN, end=EXCLUDE_END):
     if not path or not path.exists():
         return set()
     inside, links = False, set()
     for line in path.read_text().splitlines():
-        if line == EXCLUDE_BEGIN:
+        if line == begin:
             inside = True
-        elif line == EXCLUDE_END:
+        elif line == end:
             inside = False
         elif inside and line.startswith("/"):
             links.add(line[1:])
     return links
 
 
-def write_managed_links(path, links):
+def write_managed_links(path, links, begin=EXCLUDE_BEGIN, end=EXCLUDE_END):
     lines = path.read_text().splitlines() if path.exists() else []
-    if EXCLUDE_BEGIN in lines:
-        start = lines.index(EXCLUDE_BEGIN)
-        end = lines.index(EXCLUDE_END, start) if EXCLUDE_END in lines[start:] else len(lines) - 1
-        del lines[start:end + 1]
+    if begin in lines:
+        start = lines.index(begin)
+        stop = lines.index(end, start) if end in lines[start:] else len(lines) - 1
+        del lines[start:stop + 1]
     if links:
-        lines += [EXCLUDE_BEGIN, *(f"/{x}" for x in sorted(links)), EXCLUDE_END]
+        lines += [begin, *(f"/{x}" for x in sorted(links)), end]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n" if lines else "")
 
@@ -458,7 +476,392 @@ def sync_skill_links(home, repos):
     return out
 
 
-def cmd_link_skills(a):
+# ---------- link: plugins and MCP servers ----------
+#
+# Agents read plugin and MCP config only from their working directory, so a
+# session in the home repo never sees a child repo's. link copies each child
+# entry into the same kind of file in the home repo. Entries never reach git:
+# Claude plugins go to settings.local.json, the other files are listed in
+# .git/info/exclude before the first write, and a file git already tracks is
+# skipped. The record of which entry came from which repo lives in
+# .git/minimap-config-links.json, so link only ever changes entries it added,
+# and the home repo's own entries win every name clash.
+
+try:
+    import tomllib
+except ImportError:  # Python < 3.11
+    tomllib = None
+
+PROJECT_DIR_RE = re.compile(r"\$\{CLAUDE_PROJECT_DIR(?::-[^}]*)?\}|\$CLAUDE_PROJECT_DIR\b")
+USER_CLAUDE_MARKETS = Path.home() / ".claude/plugins/known_marketplaces.json"
+USER_CODEX_CONFIG = Path.home() / ".codex/config.toml"
+CODEX_REPO_MARKETS = [".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"]
+
+
+class Skip(Exception):
+    """A config file cannot be used; the message says why."""
+
+
+def load_json(path):
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text())
+    except (ValueError, UnicodeDecodeError) as e:
+        raise Skip(f"{path.name} is not valid JSON ({e})")
+    if not isinstance(data, dict):
+        raise Skip(f"{path.name} is not a JSON object")
+    return data
+
+
+def load_toml(path):
+    if not path.is_file():
+        return {}
+    if tomllib is None:
+        raise Skip("reading .codex/config.toml needs python>=3.11")
+    try:
+        return tomllib.loads(path.read_text())
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
+        raise Skip(f"{path.name} is not valid TOML ({e})")
+
+
+def table(data, key, path):
+    value = data.get(key) or {}
+    if not isinstance(value, dict):
+        raise Skip(f"{path.name}: {key} is not an object")
+    return value
+
+
+def abs_path(value, base):
+    """Make a relative path absolute against base. Only ./ and ../ forms
+    count in command and args, where a bare word is a program name."""
+    if isinstance(value, str) and (value in (".", "..") or value.startswith(("./", "../"))):
+        return os.path.normpath(base / value)
+    return value
+
+
+def abs_dir(value, base):
+    """Like abs_path, but any relative path counts (cwd, package sources)."""
+    if isinstance(value, str) and value and not value.startswith(("/", "~", "$")) and ":" not in value:
+        return os.path.normpath(base / value)
+    return value
+
+
+def fix_command(entry, base, cwd_base=None, default_cwd=None):
+    """Make a server's paths work from the home repo. base resolves ./ in
+    command and args; for agents with a cwd field, a relative cwd resolves
+    against cwd_base and a missing one becomes default_cwd."""
+    e = dict(entry)
+    if "command" in e:
+        e["command"] = abs_path(e["command"], base)
+    if isinstance(e.get("args"), list):
+        e["args"] = [abs_path(x, base) for x in e["args"]]
+    if default_cwd is not None and "command" in e:
+        e["cwd"] = abs_dir(e["cwd"], cwd_base) if e.get("cwd") else str(default_cwd)
+    return e
+
+
+def replace_strings(value, fn):
+    if isinstance(value, str):
+        return fn(value)
+    if isinstance(value, list):
+        return [replace_strings(x, fn) for x in value]
+    if isinstance(value, dict):
+        return {k: replace_strings(v, fn) for k, v in value.items()}
+    return value
+
+
+def objects(entries, path):
+    """Keep only entries that are objects; config tables are never scalars."""
+    bad = [k for k, v in entries.items() if not isinstance(v, dict)]
+    return {k: v for k, v in entries.items() if k not in bad}, [f"{k}: not an object in {path}" for k in bad]
+
+
+# Each child_* returns ({section: {key: value}}, [reasons for skipped entries]).
+
+def child_claude_mcp(repo, home):
+    servers, bad = objects(table(load_json(repo / ".mcp.json"), "mcpServers", repo / ".mcp.json"), ".mcp.json")
+    root = str(repo)
+    fixed = {k: fix_command(replace_strings(v, lambda s: PROJECT_DIR_RE.sub(lambda _: root, s)), repo)
+             for k, v in servers.items()}
+    return {"mcpServers": fixed}, bad
+
+
+def claude_market(entry, repo):
+    src = entry.get("source") if isinstance(entry, dict) else None
+    if isinstance(src, dict) and src.get("source") in ("directory", "file") and "path" in src:
+        entry = {**entry, "source": {**src, "path": abs_dir(src["path"], repo)}}
+    return entry
+
+
+def child_claude_plugins(repo, home):
+    path = repo / ".claude/settings.json"
+    data = load_json(path)
+    markets = {k: claude_market(v, repo) for k, v in table(data, "extraKnownMarketplaces", path).items()}
+    known = set(markets)
+    for p in (home / ".claude/settings.json", home / ".claude/settings.local.json", USER_CLAUDE_MARKETS):
+        try:
+            d = load_json(p)
+        except Skip:
+            continue
+        known |= set(d.get("extraKnownMarketplaces") or {}) if p.name.startswith("settings") else set(d)
+    plugins, skipped = {}, []
+    for k, v in table(data, "enabledPlugins", path).items():
+        market = k.rpartition("@")[2]
+        if "@" in k and market not in known:
+            skipped.append(f"enabledPlugins.{k}: marketplace {market!r} is not declared in the child repo or on this machine")
+        else:
+            plugins[k] = v
+    return {"enabledPlugins": plugins, "extraKnownMarketplaces": markets}, skipped
+
+
+def child_pi_mcp(repo, home):
+    servers, bad = objects(table(load_json(repo / ".pi/mcp.json"), "mcpServers", repo / ".pi/mcp.json"), ".pi/mcp.json")
+    return {"mcpServers": {k: fix_command(v, repo, repo, repo) for k, v in servers.items()}}, bad
+
+
+def package_source(item):
+    return item.get("source") if isinstance(item, dict) else item
+
+
+def child_pi_packages(repo, home):
+    packages = load_json(repo / ".pi/settings.json").get("packages") or []
+    if not isinstance(packages, list):
+        raise Skip(".pi/settings.json: packages is not a list")
+    base, out, skipped = repo / ".pi", {}, []
+    for item in packages:
+        src = package_source(item)
+        if not isinstance(src, str):
+            skipped.append(f"packages: entry without a source string in {repo.name}/.pi/settings.json")
+            continue
+        fixed = abs_dir(src, base)
+        out[fixed] = {**item, "source": fixed} if isinstance(item, dict) else fixed
+    return {"packages": out}, skipped
+
+
+def child_codex(repo, home):
+    path = repo / ".codex/config.toml"
+    data = load_toml(path)
+    base = repo / ".codex"
+    servers, bad = objects(table(data, "mcp_servers", path), ".codex/config.toml")
+    servers = {k: fix_command(v, base, base, repo) for k, v in servers.items()}
+    markets, bad2 = objects(table(data, "marketplaces", path), ".codex/config.toml")
+    markets = {k: {**v, "source": abs_dir(v["source"], base)} if v.get("source_type") == "local" and "source" in v else v
+               for k, v in markets.items()}
+    for rel in CODEX_REPO_MARKETS:
+        try:
+            name = load_json(repo / rel).get("name")
+        except Skip:
+            continue
+        if isinstance(name, str) and name:
+            markets.setdefault(name, {"source": str(repo), "source_type": "local"})
+    known = set(markets)
+    for p in (home / ".codex/config.toml", USER_CODEX_CONFIG):
+        try:
+            known |= set(load_toml(p).get("marketplaces") or {})
+        except Skip:
+            continue
+    plugins, bad3 = objects(table(data, "plugins", path), ".codex/config.toml")
+    skipped = bad + bad2 + bad3
+    for k in list(plugins):
+        market = k.rpartition("@")[2]
+        if "@" in k and market not in known:
+            skipped.append(f"plugins.{k}: marketplace {market!r} is not declared in the child repo or on this machine")
+            del plugins[k]
+    return {"mcp_servers": servers, "plugins": plugins, "marketplaces": markets}, skipped
+
+
+def toml_key(k):
+    return k if re.fullmatch(r"[A-Za-z0-9_-]+", k) else json.dumps(k, ensure_ascii=False)
+
+
+def toml_value(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, list):
+        return "[" + ", ".join(toml_value(x) for x in v) + "]"
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{toml_key(k)} = {toml_value(x)}" for k, x in v.items()) + " }"
+    return v.isoformat()  # dates and times
+
+
+class JsonFile:
+    def __init__(self, sections, list_sections=()):
+        self.sections, self.list_sections = sections, set(list_sections)
+
+    def read(self, path):
+        doc = load_json(path)
+        secs = {}
+        for s in self.sections:
+            if s in self.list_sections:
+                items = doc.get(s) or []
+                if not isinstance(items, list):
+                    raise Skip(f"{path.name}: {s} is not a list")
+                secs[s] = {package_source(x) if isinstance(package_source(x), str) else json.dumps(x): x for x in items}
+            else:
+                secs[s] = dict(table(doc, s, path))
+        return doc, secs
+
+    def write(self, path, doc, secs, owned):
+        for s in self.sections:
+            doc[s] = list(secs[s].values()) if s in self.list_sections else secs[s]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+
+
+class TomlFile:
+    """Linked entries live in one marked block at the end of the file, so the
+    user's own text, comments included, stays as written."""
+
+    def __init__(self, sections):
+        self.sections, self.list_sections = sections, set()
+
+    def read(self, path):
+        data = load_toml(path)
+        return None, {s: dict(table(data, s, path)) for s in self.sections}
+
+    def write(self, path, doc, secs, owned):
+        text = path.read_text() if path.exists() else ""
+        lines = text.splitlines()
+        if TOML_BEGIN in lines:
+            start = lines.index(TOML_BEGIN)
+            stop = lines.index(TOML_END, start) if TOML_END in lines[start:] else len(lines) - 1
+            del lines[start:stop + 1]
+        while lines and not lines[-1].strip():
+            lines.pop()
+        block = []
+        for s in self.sections:
+            for k in sorted(owned.get(s, {})):
+                block.append(f"[{s}.{toml_key(k)}]")
+                block += [f"{toml_key(f)} = {toml_value(v)}" for f, v in secs[s][k].items()]
+                block.append("")
+        if block:
+            lines += ([""] if lines else []) + [TOML_BEGIN, *block[:-1], TOML_END]
+        new = "\n".join(lines) + "\n" if lines else ""
+        if tomllib is None:
+            raise Skip("writing .codex/config.toml needs python>=3.11")
+        try:
+            tomllib.loads(new)
+        except tomllib.TOMLDecodeError as e:
+            raise Skip(f"the merged file would not be valid TOML ({e}); nothing written")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new)
+
+
+# (home file, child file shown in messages, format, child reader, extra home
+# files whose entries also count as the home repo's own)
+CONFIG_TARGETS = [
+    (".mcp.json", ".mcp.json", JsonFile(["mcpServers"]), child_claude_mcp, []),
+    (".claude/settings.local.json", ".claude/settings.json",
+     JsonFile(["enabledPlugins", "extraKnownMarketplaces"]), child_claude_plugins, [".claude/settings.json"]),
+    (".pi/mcp.json", ".pi/mcp.json", JsonFile(["mcpServers"]), child_pi_mcp, []),
+    (".pi/settings.json", ".pi/settings.json", JsonFile(["packages"], ["packages"]), child_pi_packages, []),
+    (".codex/config.toml", ".codex/config.toml", TomlFile(["mcp_servers", "plugins", "marketplaces"]), child_codex, []),
+]
+
+
+def config_state_path(home):
+    p = git("rev-parse", "--git-path", CONFIG_STATE, cwd=home)
+    return (home / p) if p else None
+
+
+def read_config_state(home):
+    p = config_state_path(home)
+    try:
+        return json.loads(p.read_text()) if p and p.is_file() else {}
+    except ValueError:
+        return {}
+
+
+def is_tracked(home, rel):
+    return bool(git("ls-files", "--", rel, cwd=home))
+
+
+def sync_target(home, dest, source, fmt, child, extra_home, repos, owned, excl, excluded):
+    out, wants = [], {}
+    for name, repo in repos.items():
+        if repo is None:
+            wants[name] = {}
+            continue
+        try:
+            entries, skipped = child(repo, home)
+        except Skip as e:
+            out.append(f"skipped {name}/{source}: {e}")
+            continue  # keep what was linked from it before
+        wants[name] = entries
+        out += [f"skipped {dest} {s} (from {name})" for s in skipped]
+    has_owned = any(r in wants for sec in owned.values() for r in sec.values())
+    if not has_owned and not any(v for e in wants.values() for v in e.values()):
+        return out
+    if is_tracked(home, dest):
+        return out + [f"skipped {dest}: tracked by git, so linked entries could reach a commit; "
+                      f"run `git rm --cached {dest}` (keeps the file), then link again"]
+    if dest not in excluded:
+        # Exclude the file before any write, and even when every child entry
+        # is skipped, so the next `git add .` cannot pick it up.
+        excluded.add(dest)
+        write_managed_links(excl, excluded, CONFIG_EXCLUDE_BEGIN, CONFIG_EXCLUDE_END)
+    path = home / dest
+    doc, secs = fmt.read(path)
+    extra = [fmt.read(home / x)[1] for x in extra_home]
+    changed = False
+    for s in fmt.sections:
+        cur, mine = secs[s], owned.setdefault(s, {})
+        own = {k for k in cur if k not in mine} | {k for e in extra for k in e.get(s, {})}
+        for key, r in sorted(mine.items()):
+            if r in wants and key not in wants[r].get(s, {}):
+                cur.pop(key, None)
+                del mine[key]
+                changed = True
+                out.append(f"removed {dest} {s}.{key} (from {r})")
+        for r, entries in wants.items():
+            for key, value in entries.get(s, {}).items():
+                if key in own:
+                    out.append(f"skipped {dest} {s}.{key} (from {r}): the home repo has its own entry")
+                elif mine.get(key, r) != r:
+                    out.append(f"skipped {dest} {s}.{key} (from {r}): already linked from {mine[key]}")
+                elif mine.get(key) == r and cur.get(key) == value:
+                    out.append(f"ok {dest} {s}.{key}")
+                else:
+                    out.append(f"{'updated' if key in mine else 'added'} {dest} {s}.{key} (from {r})")
+                    cur[key], mine[key] = value, r
+                    changed = True
+    if changed:
+        fmt.write(path, doc, secs, owned)
+    return out
+
+
+def sync_config_links(home, repos):
+    """Make the home repo's plugin and MCP entries from each repo in `repos`
+    (name -> path, or None to drop them) match that repo's config. Output names
+    entries and files, never env or header values."""
+    excl = exclude_file(home)
+    if excl is None:
+        return ["plugins and MCP servers not linked: home repo is not a git repo"]
+    state = read_config_state(home)
+    excluded = read_managed_links(excl, CONFIG_EXCLUDE_BEGIN, CONFIG_EXCLUDE_END)
+    out = []
+    for dest, source, fmt, child, extra in CONFIG_TARGETS:
+        owned = state.setdefault(dest, {})
+        snapshot = json.dumps(owned, sort_keys=True)
+        try:
+            out += sync_target(home, dest, source, fmt, child, extra, repos, owned, excl, excluded)
+        except Skip as e:
+            state[dest] = json.loads(snapshot)
+            out.append(f"skipped {dest}: {e}")
+        state[dest] = {s: v for s, v in state[dest].items() if v}
+        if not state[dest]:
+            del state[dest]
+    p = config_state_path(home)
+    p.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+    return out
+
+
+def cmd_link(a):
     home = require_home(None)
     local, example = read_map(home / LOCAL), read_map(home / EXAMPLE)
     known = set(local) | set(example)
@@ -473,13 +876,12 @@ def cmd_link_skills(a):
             continue
         repos[name] = repo
     if not a.names:
-        # Drop links of repos that left the map.
-        excl = exclude_file(home)
-        for rel in read_managed_links(excl):
-            owner = Path(rel).name.split(LINK_SEP, 1)[0]
-            if owner not in known:
-                repos.setdefault(owner, None)
-    for line in sync_skill_links(home, repos):
+        # Drop links and entries of repos that left the map.
+        owners = {Path(rel).name.split(LINK_SEP, 1)[0] for rel in read_managed_links(exclude_file(home))}
+        owners |= {r for secs in read_config_state(home).values() for sec in secs.values() for r in sec.values()}
+        for owner in sorted(owners - known):
+            repos.setdefault(owner, None)
+    for line in sync_skill_links(home, repos) + sync_config_links(home, repos):
         print(line)
 
 
@@ -500,9 +902,18 @@ def cmd_check_paths(a):
         files = (git("diff", "--cached", "--name-only", "--diff-filter=ACMR", cwd=home) or "").splitlines()
         read = lambda f: git("show", f":{f}", cwd=home) or ""
     skip = {LOCAL, f"{TOOL_DIR}/minimap.py"}
+    allow = []
+    if (home / ALLOW_FILE).is_file():
+        allow = [x.strip() for x in (home / ALLOW_FILE).read_text().splitlines()
+                 if x.strip() and not x.lstrip().startswith("#")]
+    # A config file holding linked entries is blocked even when allow-paths
+    # matches it: those entries can carry secrets, not only paths.
+    linked = {dest for dest, secs in read_config_state(home).items() if any(secs.values())}
+    blocked = [f"{f}: holds plugins or MCP servers linked from child repos; "
+               f"unstage it with `git rm --cached {f}` (keeps the file)" for f in files if f in linked]
     hits = []
     for f in files:
-        if f in skip:
+        if f in skip or f in linked or any(fnmatch.fnmatch(f, x) for x in allow):
             continue
         for n, line in enumerate(read(f).splitlines(), 1):
             if ALLOW_MARK in line:
@@ -511,10 +922,15 @@ def cmd_check_paths(a):
                 hits.append(f"{f}:{n}: {line.strip()[:120]}")
     if LOCAL in files:
         hits.insert(0, f"{LOCAL}: this file is gitignored for a reason; unstage it")
+    if blocked:
+        print("Linked config files must stay out of git:", file=sys.stderr)
+        print("\n".join(blocked), file=sys.stderr)
     if hits:
         print("Local paths found. Use {{name}} placeholders instead "
-              f"(or end the line with '{ALLOW_MARK}' if it is not a local path):", file=sys.stderr)
+              f"(or end the line with '{ALLOW_MARK}', or list the file in {ALLOW_FILE}, "
+              "if it is not a local path):", file=sys.stderr)
         print("\n".join(hits), file=sys.stderr)
+    if blocked or hits:
         sys.exit(1)
     print("no local paths found")
 
@@ -613,7 +1029,7 @@ def main(argv=None):
     s = sub.add_parser("init-paths"); s.add_argument("--root"); s.add_argument("--clone", action="store_true")
     s.set_defaults(fn=cmd_init_paths)
     s = sub.add_parser("load"); s.add_argument("name"); s.set_defaults(fn=cmd_load)
-    s = sub.add_parser("link-skills"); s.add_argument("names", nargs="*"); s.set_defaults(fn=cmd_link_skills)
+    s = sub.add_parser("link", aliases=["link-skills"]); s.add_argument("names", nargs="*"); s.set_defaults(fn=cmd_link)
     s = sub.add_parser("check-paths"); s.add_argument("--all", action="store_true")
     s.set_defaults(fn=cmd_check_paths)
     s = sub.add_parser("prepare"); s.add_argument("path"); s.set_defaults(fn=cmd_prepare)

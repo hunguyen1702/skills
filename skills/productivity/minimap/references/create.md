@@ -44,4 +44,4 @@ Ask the user whether they want to add context that no single repo records, such 
 
 ## 7. Report
 
-List each file you wrote, each repo and its placeholder, each warning and the user's choice, and anything you skipped with the reason. Tell the user that on another machine `python3 .minimap/bin/minimap.py init-paths` fills `repos.local`, that `init-paths --root <dir> --clone` clones missing repos under one folder, and that `link-skills` then links the child repos' skills.
+List each file you wrote, each repo and its placeholder, each warning and the user's choice, and anything you skipped with the reason. Tell the user that on another machine `python3 .minimap/bin/minimap.py init-paths` fills `repos.local`, that `init-paths --root <dir> --clone` clones missing repos under one folder, and that `link` then links the child repos' skills, plugins, and MCP servers.

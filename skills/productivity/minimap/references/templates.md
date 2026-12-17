@@ -12,6 +12,7 @@ Use the **flat** layout when the home repo maps 6 repos or fewer in a single are
 ├── CLAUDE.md              # only the line @AGENTS.md
 ├── repos.example          # tracked: name: <git remote>
 ├── repos.local            # gitignored: name: <absolute path>
+├── .minimap/allow-paths   # optional: files check-paths skips
 ├── .gitignore
 ├── maps/
 │   └── <area>.md          # one file per area: repo blocks and the area's knowledge index
@@ -97,3 +98,16 @@ Source: <"user", or the files it came from>
 ```
 
 Knowledge holds what no single repo records about itself: flows that cross repos, deploy order, who owns what, traps found the hard way. A fact about one repo alone belongs in that repo. When the user offers one, say so and ask before writing it here.
+
+## .minimap/allow-paths
+
+`check-paths` skips every tracked file that matches a glob here. Use it for whole files whose path-like text is not a path on this machine, such as runbooks that tell readers to create `~/something`, binary files, or installed third-party skills. For a single line, end the line with `minimap: allow-path` instead. Allow-paths never exempts a config file holding linked plugins or MCP servers.
+
+```text
+# One glob per line, relative to the repo root. `*` also matches `/`.
+# Blank lines and lines that start with `#` are ignored.
+
+# <why these files hold no local paths>
+docs/plans/*
+*.xlsx
+```
