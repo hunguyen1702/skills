@@ -1,14 +1,14 @@
 {
-  "name": "hungnguyen-skills",
-  "description": "Hung Nguyen's personal Claude Code / Codex skills and plugins",
+  "name": "the-broken-skills",
+  "description": "The Broken Skills: skills built from pieces of ideas taken from other repos and great minds in applied AI",
   "owner": {
     "name": "Hung Nguyen"
   },
   "plugins": [
     {
-      "name": "hungnguyen-skills",
+      "name": "the-broken-skills",
       "source": "./",
-      "description": "Daily-use skills for software engineering, built for Claude Code and Codex"
+      "description": "A set of skills built from pieces of ideas taken from other repos and great minds in applied AI, for Claude Code, Codex, and Pi"
     }
   ]
 }

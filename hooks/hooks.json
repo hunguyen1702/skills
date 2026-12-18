@@ -10,6 +10,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "startup|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/engineering/setup-the-broken-skills/scripts/setup.py\" hook",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

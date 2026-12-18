@@ -2,7 +2,7 @@
 
 How to build one ticket, shared by the "implement" and "auto-implement" skills.
 
-The issue tracker should have been provided to you. If not, tell the user to run the "setup-hungnguyen-skills" skill.
+The issue tracker should have been provided to you. If not, tell the user to run the "setup-the-broken-skills" skill.
 
 ## 1. Take one ticket
 

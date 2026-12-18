@@ -2,7 +2,7 @@
 
 How to build every ticket of a spec on one integration branch, shared by the "implement-spec" and "auto-implement-spec" skills. Adapted from mattpocock/skills `implement-spec` (MIT).
 
-The issue tracker should have been provided to you. If not, tell the user to run the "setup-hungnguyen-skills" skill.
+The issue tracker should have been provided to you. If not, tell the user to run the "setup-the-broken-skills" skill.
 
 ## Terms
 

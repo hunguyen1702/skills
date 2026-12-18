@@ -5,7 +5,7 @@ description: "Turn the current conversation into a spec and publish it to the pr
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Synthesize what you already know instead of interviewing the user; the one question allowed is the testing seams in step 2.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run the "setup-hungnguyen-skills" skill.
+The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run the "setup-the-broken-skills" skill.
 
 ## Process
 

@@ -1,4 +1,4 @@
-This repo is the set of skills I use in daily work, currently mostly for software engineering. Claude Code, Codex, and Pi are the three supported agents; other agents may work, but nothing here is tuned for them. Claude Code and Codex install the repo from its local directory as the `hungnguyen-skills` plugin; Codex reads `.claude-plugin/` directly, so there is no `.codex-plugin/`. Pi installs the same directory as a Pi package (`pi install <path>`) and auto-discovers `skills/` and `extensions/`.
+This repo is the set of skills I use in daily work, currently mostly for software engineering. Claude Code, Codex, and Pi are the three supported agents; other agents may work, but nothing here is tuned for them. Claude Code and Codex install the repo from its local directory as the `the-broken-skills` plugin; Codex reads `.claude-plugin/` directly, so there is no `.codex-plugin/`. Pi installs the same directory as a Pi package (`pi install <path>`) and auto-discovers `skills/` and `extensions/`.
 
 ## Skill files
 

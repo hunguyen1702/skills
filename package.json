@@ -1,5 +1,5 @@
 {
-	"name": "hungnguyen-skills",
+	"name": "the-broken-skills",
 	"private": true,
 	"description": "Dev tooling for the Pi extensions in extensions/. Agents do not need it to load the skills.",
 	"type": "module",

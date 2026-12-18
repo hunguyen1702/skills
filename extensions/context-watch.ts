@@ -1,6 +1,6 @@
 // Pi counterpart of the context-watch hook in hooks/hooks.json, which runs
 // skills/engineering/shape/scripts/context_watch.py hook. The planning skills mark a session by
-// running that script, which reads PI_SESSION_ID and writes ~/.cache/hungnguyen-skills/context-watch.json;
+// running that script, which reads PI_SESSION_ID and writes ~/.cache/the-broken-skills/context-watch.json;
 // this extension only reads that file and warns the user once the context passes LIMIT.
 // LIMIT and the message match context_watch.py; keep the two in step.
 import { readFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 export const LIMIT = 250_000;
 
 export function stateFile(): string {
-	return join(homedir(), ".cache", "hungnguyen-skills", "context-watch.json");
+	return join(homedir(), ".cache", "the-broken-skills", "context-watch.json");
 }
 
 function isMarked(session: string): boolean {

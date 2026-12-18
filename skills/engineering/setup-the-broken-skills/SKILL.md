@@ -1,111 +1,47 @@
 ---
-name: setup-hungnguyen-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, the label vocabulary the skills apply, and domain doc layout. Run once before first use of the other engineering skills."
+name: setup-the-broken-skills
+description: "Configure this repo for the engineering skills: its issue tracker, the label vocabulary the skills apply, and the domain doc rules, kept in a hidden .the-broken-skills/ folder, in normal or stealth mode. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
-# Setup Hungnguyen Skills
+# Setup The Broken Skills
 
-Scaffold the per-repo configuration that the engineering skills assume:
+Write the per-repo config the engineering skills read into `.the-broken-skills/` at the repo root:
 
-- **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
-- **Triage labels**: the tracker strings for the six canonical labels the skills apply
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- `issue-tracker.md`: where issues live and how to reach them.
+- `triage-labels.md`: the tracker strings for the canonical labels the skills apply.
+- `domain.md`: how skills read `GLOSSARY.md` and ADRs. It covers single- and multi-context repos alike, so it needs no choice.
+- `issues/`: issue files, only when the tracker is local.
 
-This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
+Setup never edits `CLAUDE.md`, `AGENTS.md`, or any other committed file outside that folder. A session hook (on Pi, an extension) reads the folder at each session start and tells the agent where each doc is.
 
-## Process
+`<setup>` below means `python3 <skill>/scripts/setup.py`, where `<skill>` is the folder containing this file. The script does the fixed part; you do only what needs judgment.
 
-### 1. Explore
+## 1. Ask
 
-Look at the current repo to understand its starting state. Read whatever exists; don't assume:
+Ask the user three questions in one message, each with what follows from each option:
 
-- `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
-- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root
-- `docs/adr/` and any `src/*/docs/adr/` directories
-- `docs/agents/`: does this skill's prior output already exist?
-- `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
+1. **Mode.** Offer both with no recommendation; the choice is the user's.
+   - **normal**: the folder is committed, so teammates who clone the repo get the same config. The journal log inside it is never tracked.
+   - **stealth**: the folder goes into the repo's git exclude file, so git sees none of it and the config stays on this machine.
+2. **Issue tracker.** Propose the one the git remote points at: **github** (uses `gh`) or **gitlab** (uses `glab`). The other options are **local** (issues as Markdown files under `.the-broken-skills/issues/`, for solo repos or repos without a remote) and **other** (Jira, Linear, and so on; ask the user to describe the workflow in one paragraph).
+3. **Labels.** Keep the default triage labels, each tracker string equal to its name? Recommend yes. On no, collect the user's existing label names so the skills apply them instead of creating duplicates.
 
-### 2. Present findings and ask
+Done when the user has answered all three.
 
-Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
+## 2. Run the script
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section C when there's no monorepo).
+Run `<setup> init --mode <mode> --tracker <tracker>` from inside the repo. It creates the folder, copies the templates, and sets or removes the exclude entry for the mode. When it reports a doc it kept because the doc already exists, show the user what differs and rerun with `--force` only if they agree; `--force` overwrites every doc.
 
-**Section A: Issue tracker.**
+Done when the script's report lists every doc as written or kept on purpose.
 
-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `to-spec`, and `to-todo` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
+## 3. Fill what needs judgment
 
-Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
+- **other** tracker: replace the skeleton in `issue-tracker.md` with the user's workflow, keeping its headings, and name the tracker in the `#` heading. The heading is the summary each session sees.
+- Custom labels: edit only the right-hand column of the table in `triage-labels.md`.
 
-- **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
-- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
+Done when no `<...>` placeholder is left in `issue-tracker.md` and the label table matches the user's answers.
 
-Record the choice in `docs/agents/issue-tracker.md`.
+## 4. Report
 
-**Section B: Triage label vocabulary.** Ask exactly one question:
-
-> Do you want to keep the default triage labels? (recommended: **yes**)
-
-The defaults are the canonical labels in [triage-labels.md](./triage-labels.md), each tracker string equal to its name. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:todo` for `todo`), collect the overrides so the skills apply existing labels instead of creating duplicates.
-
-**Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
-
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
-
-### 3. Confirm and edit
-
-Show the user a draft of:
-
-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md`
-
-Let them edit before writing.
-
-### 4. Write
-
-**Pick the file to edit:**
-
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
-- If neither exists, ask the user which one to create; don't pick for them.
-
-Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
-
-If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
-
-The block:
-
-```markdown
-## Agent skills
-
-### Issue tracker
-
-[one-line summary of where issues are tracked]. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-[one-line summary of the label vocabulary]. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-[one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
-```
-
-Then write the docs files using the seed templates in this skill folder as a starting point:
-
-- [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
-- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
-- [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
-- [triage-labels.md](./triage-labels.md): label mapping
-- [domain.md](./domain.md): domain doc consumer rules + layout
-
-For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
-
-### 5. Done
-
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user which files were written and which mode is set, and that the config reaches the agent from the next session start or clear, not in this session. They can edit the docs directly later; rerun this skill to switch mode or tracker.

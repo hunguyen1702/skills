@@ -95,7 +95,7 @@ NAMER_RUN = re.compile(r"python3?(?:\s+-\S+)*\s+\S*name_session\.py")
 
 
 def housekeeping(name):
-    # "/hungnguyen-skills:name-session" and "$name-session" both mean "name-session".
+    # "/the-broken-skills:name-session" and "$name-session" both mean "name-session".
     return name.lstrip("/$").rsplit(":", 1)[-1] in HOUSEKEEPING
 
 

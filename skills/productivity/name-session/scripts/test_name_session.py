@@ -42,7 +42,7 @@ class NamerTests(unittest.TestCase):
             {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Deep modules"}]}},
             {"type": "user", "message": {"role": "user", "content": "<command-message>handoff</command-message>\n<command-name>/handoff</command-name>\n<command-args>continue the review</command-args>"}},
             {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Handoff saved to /tmp/handoff.md"}]}},
-            {"type": "user", "message": {"role": "user", "content": "<command-name>/hungnguyen-skills:name-session</command-name>\n<command-args></command-args>"}},
+            {"type": "user", "message": {"role": "user", "content": "<command-name>/the-broken-skills:name-session</command-name>\n<command-args></command-args>"}},
         ])
         self.assertEqual(namer.digest("claude", self.path), "user: Explain codebase-design and YAGNI\nassistant: Deep modules")
 
@@ -52,7 +52,7 @@ class NamerTests(unittest.TestCase):
             {"type": "user", "message": {"role": "user", "content": "Explain YAGNI"}},
             {"type": "user", "message": {"role": "user", "content": "<command-name>/reload-skills</command-name>"}},
             {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Reloaded"}]}},
-            {"type": "user", "message": {"role": "user", "content": "<command-name>/hungnguyen-skills:name-session</command-name>"}},
+            {"type": "user", "message": {"role": "user", "content": "<command-name>/the-broken-skills:name-session</command-name>"}},
             {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Saved title: name-session for skills"}]}},
             {"type": "user", "message": {"role": "user", "content": "rerun it with a hint"}},
             {"type": "assistant", "message": {"role": "assistant", "content": [run]}},

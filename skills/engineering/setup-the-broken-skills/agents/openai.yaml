@@ -1,5 +1,5 @@
 interface:
-  display_name: "Setup Hungnguyen Skills"
+  display_name: "Setup The Broken Skills"
   short_description: "Configure a repo for the skills"
 policy:
   allow_implicit_invocation: false

@@ -1,4 +1,4 @@
-Adapted from https://github.com/mattpocock/skills (skills/engineering/to-spec): points to setup-hungnguyen-skills instead of setup-matt-pocock-skills, and the Implementation Decisions list adds shared-seam contracts, invariant owners, and decisions left to implementation; it is model-invoked, reads a shape decision map as its checklist, takes testing seams already agreed instead of always asking, records them in Testing Decisions, and hands off to review-spec.
+Adapted from https://github.com/mattpocock/skills (skills/engineering/to-spec): points to setup-the-broken-skills instead of setup-matt-pocock-skills, and the Implementation Decisions list adds shared-seam contracts, invariant owners, and decisions left to implementation; it is model-invoked, reads a shape decision map as its checklist, takes testing seams already agreed instead of always asking, records them in Testing Decisions, and hands off to review-spec.
 
 MIT License
 

@@ -6,7 +6,7 @@ Commands:
   hook   UserPromptSubmit hook (Claude Code, Codex): reads JSON on stdin; when the session is
          marked and its context is past LIMIT, prints a warning shown to the user
 
-Marked sessions live in ~/.cache/hungnguyen-skills/context-watch.json:
+Marked sessions live in ~/.cache/the-broken-skills/context-watch.json:
   {"sessions": {"<session id>": <unix time marked>}}
 extensions/context-watch.ts reads the same file for Pi and holds the same LIMIT and MESSAGE;
 keep the two in step.
@@ -20,7 +20,7 @@ from pathlib import Path
 
 LIMIT = 250_000
 MESSAGE = "Planning context is at {tokens}K tokens, past the 250K where planning stays sharp: consider a handoff to a new session."
-STATE = Path.home() / ".cache" / "hungnguyen-skills" / "context-watch.json"
+STATE = Path.home() / ".cache" / "the-broken-skills" / "context-watch.json"
 KEEP_SECONDS = 30 * 24 * 3600
 TAIL_BYTES = 4 * 1024 * 1024
 

@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Find out what the work is before deciding how to plan it. Shape frames the request, then hands it to the skill that plans at the right size: "roadmap-breakdown" for work too large for one spec, "spec-design" for work one spec can carry. Load the "grilling" skill and run its rounds, and load the "domain-modeling" skill so terms and ADRs are captured as they settle.
 
-The issue tracker and its labels should have been provided to you. If not, tell the user to run the "setup-hungnguyen-skills" skill and stop.
+The issue tracker and its labels should have been provided to you. If not, tell the user to run the "setup-the-broken-skills" skill and stop.
 
 ## Start
 
