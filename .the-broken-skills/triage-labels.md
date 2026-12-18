@@ -1,0 +1,16 @@
+# Triage Labels
+
+The skills speak in terms of six canonical labels. This file maps those labels to the actual label strings used in this repo's issue tracker.
+
+| Label in skill    | Label in our tracker | Meaning                                  |
+| ----------------- | -------------------- | ---------------------------------------- |
+| `needs-triage`    | `needs-triage`       | Maintainer needs to evaluate this issue  |
+| `needs-info`      | `needs-info`         | Waiting on reporter for more information |
+| `ready-for-agent` | `ready-for-agent`    | Fully specified, ready for an AFK agent  |
+| `ready-for-human` | `ready-for-human`    | Requires human implementation            |
+| `wontfix`         | `wontfix`            | Will not be actioned                     |
+| `todo`            | `todo`               | Work the user plans to do later          |
+
+When a skill mentions a label (e.g. "apply the `ready-for-agent` label"), use the corresponding label string from this table.
+
+Edit the right-hand column to match whatever vocabulary you actually use.
