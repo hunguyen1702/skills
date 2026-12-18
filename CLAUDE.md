@@ -21,6 +21,6 @@ Claude Code hooks in `hooks/hooks.json` do not run on Pi. Each hook has a Pi cou
 Claude Code and Codex cache the installed plugin by `version`, so a change without a bump never reaches them. Pi loads a local install straight from the directory and needs only `/reload`. In the same change that adds, edits, or removes a skill:
 
 - Bump `version` in `.claude-plugin/plugin.json`: patch for edits to an existing skill, minor for a new skill, major for removing or renaming one (commit as `feat!`).
-- Update the skill list in `README.md`.
+- Update the skill's row in `docs/the-main-workflow.md` or `docs/behind-the-curtain.md`. Edit `README.md` only when the main workflow itself changes.
 
 After editing either manifest in `.claude-plugin/`, run `claude plugin validate .`. Skip `--strict`: it fails only on the missing icon, which matters for public marketplace listings, not this private plugin.
