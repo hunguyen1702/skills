@@ -1,0 +1,5 @@
+interface:
+  display_name: "Consolidate Knowledge"
+  short_description: "Audit repo docs and agent instructions for bloat"
+policy:
+  allow_implicit_invocation: false
