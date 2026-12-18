@@ -1,0 +1,5 @@
+interface:
+  display_name: "Retro"
+  short_description: "Retro past sessions into one ticket of environment fixes"
+policy:
+  allow_implicit_invocation: false
