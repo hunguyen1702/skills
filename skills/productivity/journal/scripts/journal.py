@@ -4,13 +4,13 @@
 Commands (run from the repo root; the session id comes from the agent's environment):
   on                          turn logging on for this session
   off                         turn it off; the log stays
-  new --slug SLUG --title T   create .journal-log/<date>-<slug>.md and attach it to this session
+  new --slug SLUG --title T   create .the-broken-skills/journal-log/<date>-<slug>.md and attach it to this session
   attach --log PATH           attach an existing log to this session (after a handoff)
   list                        list logs with their title and objective
   hook                        UserPromptSubmit hook (Claude Code, Codex): reads JSON on stdin
 
-State lives in <repo>/.journal-log/status.json:
-  {"sessions": {"<session id>": {"active": true, "log": ".journal-log/<file>.md" | null}}}
+State lives in <repo>/.the-broken-skills/journal-log/status.json:
+  {"sessions": {"<session id>": {"active": true, "log": ".the-broken-skills/journal-log/<file>.md" | null}}}
 extensions/journal.ts reads the same format for Pi; keep the two in step.
 The reminder text lives in reminder.txt beside this script; both read it.
 """
@@ -23,7 +23,7 @@ import re
 import sys
 from pathlib import Path
 
-DIR = ".journal-log"
+DIR = ".the-broken-skills/journal-log"
 SKILL_MD = Path(__file__).resolve().parent.parent / "SKILL.md"
 SCRIPT = Path(__file__).resolve()
 REMINDER = SCRIPT.parent / "reminder.txt"
@@ -69,14 +69,16 @@ def save(root, data):
 
 
 def ensure_dir(root):
-    """Create .journal-log/ and add it to .gitignore the first time."""
-    (root / DIR).mkdir(exist_ok=True)
-    gitignore = root / ".gitignore"
-    text = gitignore.read_text() if gitignore.exists() else ""
-    if not any(l.strip().strip("/") == DIR for l in text.splitlines()):
-        if text and not text.endswith("\n"):
-            text += "\n"
-        gitignore.write_text(text + DIR + "/\n")
+    """Create the log folder with a .gitignore of "*", so git never tracks a log.
+
+    The folder ignores itself, so no committed file is edited, and it works the
+    same whether the repo ran setup (normal or stealth) or not.
+    """
+    folder = root / DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    ignore = folder / ".gitignore"
+    if not ignore.exists():
+        ignore.write_text("*\n")
 
 
 def update(root, session, **fields):

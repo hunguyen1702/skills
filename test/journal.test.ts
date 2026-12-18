@@ -16,8 +16,9 @@ function agentStartEvent() {
 }
 
 function writeStatus(sessions: Record<string, { active: boolean; log: string | null }>) {
-	mkdirSync(join(root, ".journal-log"), { recursive: true });
-	writeFileSync(join(root, ".journal-log", "status.json"), JSON.stringify({ sessions }));
+	const dir = join(root, ".the-broken-skills", "journal-log");
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(join(dir, "status.json"), JSON.stringify({ sessions }));
 }
 
 async function sectionsFor(session: string) {
@@ -40,8 +41,8 @@ describe("journal extension", () => {
 	});
 
 	it("reminds only the session that turned logging on", async () => {
-		writeStatus({ s1: { active: true, log: ".journal-log/a.md" } });
-		expect((await sectionsFor("s1")).journal).toContain("Log: .journal-log/a.md.");
+		writeStatus({ s1: { active: true, log: ".the-broken-skills/journal-log/a.md" } });
+		expect((await sectionsFor("s1")).journal).toContain("Log: .the-broken-skills/journal-log/a.md.");
 		expect(await sectionsFor("s2")).toEqual({});
 	});
 
@@ -51,7 +52,7 @@ describe("journal extension", () => {
 	});
 
 	it("fills every placeholder of reminder.txt, with or without a log", async () => {
-		for (const log of [".journal-log/a.md", null]) {
+		for (const log of [".the-broken-skills/journal-log/a.md", null]) {
 			writeStatus({ s1: { active: true, log } });
 			const text = (await sectionsFor("s1")).journal;
 			expect(text).toMatch(/^journal is active\./);
@@ -61,7 +62,7 @@ describe("journal extension", () => {
 	});
 
 	it("stays silent once logging is off", async () => {
-		writeStatus({ s1: { active: false, log: ".journal-log/a.md" } });
+		writeStatus({ s1: { active: false, log: ".the-broken-skills/journal-log/a.md" } });
 		expect(await sectionsFor("s1")).toEqual({});
 	});
 });

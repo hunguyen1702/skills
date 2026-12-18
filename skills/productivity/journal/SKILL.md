@@ -1,6 +1,6 @@
 ---
 name: journal
-description: Keep a log in <repo>/.journal-log/ that a new session can pick the work up from, holding what it could not get back by itself - the user's decisions, what the user told you, and open questions - written turn by turn. Pass "off" to stop.
+description: Keep a log in <repo>/.the-broken-skills/journal-log/ that a new session can pick the work up from, holding what it could not get back by itself - the user's decisions, what the user told you, and open questions - written turn by turn. Pass "off" to stop.
 argument-hint: "[off | <log path>]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[off | <log path>]"
 
 The log is temporary memory for moving the work to a new session when the current one has grown too long or lost quality. A new agent starts with the log, the repo, and whatever it can look up, so the log holds only what it cannot get back on its own. Write it turn by turn, while the context behind each entry is still in front of you; a summary written at the end drops the reasons.
 
-`<journal>` below means the folder containing this file. `<script>` means `python3 <journal>/scripts/journal.py`; run it from the repo root. The script records on/off per session in `.journal-log/status.json`, reading the session id from the agent's environment. While logging is on, a hook (on Pi, an extension) adds the reminder in `<journal>/scripts/reminder.txt` to every user message, so logging survives a long session.
+`<journal>` below means the folder containing this file. `<script>` means `python3 <journal>/scripts/journal.py`; run it from the repo root. The script records on/off per session in `.the-broken-skills/journal-log/status.json`, a folder git always ignores, reading the session id from the agent's environment. While logging is on, a hook (on Pi, an extension) adds the reminder in `<journal>/scripts/reminder.txt` to every user message, so logging survives a long session.
 
 ## When the skill is loaded
 

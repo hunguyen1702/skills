@@ -1,7 +1,7 @@
 // Pi counterpart of the journal hook in hooks/hooks.json, which runs
 // skills/productivity/journal/scripts/journal.py hook. The skill turns logging on and
 // off by running that script, which reads PI_SESSION_ID and writes
-// .journal-log/status.json; this extension only reads that file and adds the
+// .the-broken-skills/journal-log/status.json; this extension only reads that file and adds the
 // reminder while logging is on. Both read the reminder text from
 // skills/productivity/journal/scripts/reminder.txt.
 import { existsSync, readFileSync } from "node:fs";
@@ -28,7 +28,8 @@ function repoRoot(start: string): string {
 
 function entryFor(root: string, session: string): Entry | undefined {
 	try {
-		return JSON.parse(readFileSync(join(root, ".journal-log", "status.json"), "utf8")).sessions?.[session];
+		const status = join(root, ".the-broken-skills", "journal-log", "status.json");
+		return JSON.parse(readFileSync(status, "utf8")).sessions?.[session];
 	} catch {
 		return undefined;
 	}

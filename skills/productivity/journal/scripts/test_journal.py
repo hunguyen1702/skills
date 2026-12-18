@@ -6,6 +6,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -33,19 +34,21 @@ def hook(root, session="s1"):
 
 
 def status(root):
-    return json.loads((root / ".journal-log" / "status.json").read_text())
+    return json.loads((root / journal.DIR / "status.json").read_text())
 
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp).resolve()
-    (root / ".git").mkdir()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
     (root / "sub").mkdir()
     (root / ".gitignore").write_text("node_modules/")
+    subprocess.run(["git", "-C", str(root), "add", ".gitignore"], check=True)
+    subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init"], check=True)
     os.chdir(root)
 
     # never turned on: silent, creates nothing
     assert hook(root) == ""
-    assert not (root / ".journal-log").exists()
+    assert not (root / ".the-broken-skills").exists()
 
     # no session id in the environment: refuse
     try:
@@ -54,10 +57,11 @@ with tempfile.TemporaryDirectory() as tmp:
     except SystemExit:
         pass
 
-    # on: creates the folder, gitignores it once, hook reminds this session only
+    # on: creates the folder, which ignores itself; the root .gitignore stays untouched
     run("on")
     run("on")
-    assert (root / ".gitignore").read_text() == "node_modules/\n.journal-log/\n"
+    assert (root / ".gitignore").read_text() == "node_modules/"
+    assert (root / journal.DIR / ".gitignore").read_text() == "*\n"
     assert status(root) == {"sessions": {"s1": {"active": True, "log": None}}}
     assert "No log file yet" in hook(root)
     assert hook(root, session="s2") == ""
@@ -70,11 +74,14 @@ with tempfile.TemporaryDirectory() as tmp:
     # new: creates the log from the SKILL.md template and records it
     _, rel = run("new", "--slug", "Auth Choice", "--title", "Chọn auth")
     rel = rel.strip()
-    assert rel.startswith(".journal-log/") and rel.endswith("-auth-choice.md"), rel
+    assert rel.startswith(".the-broken-skills/journal-log/") and rel.endswith("-auth-choice.md"), rel
     text = (root / rel).read_text()
     assert text.startswith("# Session Notes: Chọn auth\n") and "## Open Questions" in text, text
     assert status(root)["sessions"]["s1"] == {"active": True, "log": rel}
     assert f"Log: {rel}" in hook(root)
+
+    # git sees nothing: not the status file, not the log
+    assert subprocess.run(["git", "-C", str(root), "status", "--porcelain"], capture_output=True, text=True, check=True).stdout == ""
 
     # same slug the same day gets a suffix
     _, rel2 = run("new", "--slug", "auth-choice", "--title", "x", session="s3")
