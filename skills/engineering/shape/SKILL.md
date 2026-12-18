@@ -42,6 +42,10 @@ Compare the codebase with the goal: what exists and can be reused, what must cha
 
 The frame is settled when every acceptance criterion can be checked, every scope item raised is placed, every outcome has a name, and the latest answers revealed no new outcome or scope item.
 
+## Greenfield repo
+
+When comparing the codebase with the goal shows a code repo with no dev foundation at all — no version pin, lint, tests, CI, or agent instructions — finish the frame, then load the "bootstrap-repo" skill and complete it before routing. Its research runs in this session, not as a blocker ticket.
+
 ## Route
 
 Route as soon as the frame shows the size of the work; a roadmap does not need every outcome named first. Propose a route in the grilling question format, with what follows from each option, and let the user choose. Recommend **roadmap** when at least one signal holds:
