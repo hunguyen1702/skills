@@ -86,8 +86,6 @@ Research, plan, verify, and ship code changes.
 - [`to-tickets`](skills/engineering/to-tickets/SKILL.md): break a spec or plan into tracer-bullet tickets with blocking edges and publish them to the configured tracker. User-invoked. Adapted from mattpocock/skills (MIT); needs `setup-the-broken-skills` run once per repo.
 - [`vet`](skills/engineering/vet/SKILL.md): research a point from the conversation by checking standards first, then best practice, then how successful projects do it, each claim cited. User-invoked.
 
-- [`wayfinder`](skills/engineering/wayfinder/SKILL.md): plan a huge chunk of work as a shared map of decision tickets on the tracker and resolve them one per session until the way is clear; kept beside `shape` to compare the two. Copied from mattpocock/skills (MIT), with ticket types renamed to `scout` and `probe`. User-invoked.
-
 ### Productivity
 
 How sessions talk, log, get named, and find your other repos.
