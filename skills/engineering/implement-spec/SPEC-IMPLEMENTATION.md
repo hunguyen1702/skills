@@ -26,7 +26,7 @@ When the tickets need exploration (codebase files, external docs), start one exp
 
 ## 3. Create the integration branch
 
-Create the integration branch from the default branch, and record the commit it starts from.
+Create the integration branch from the default branch, and record the commit it starts from. Name it, each ticket branch, and each merge message as [PUBLIC-REFERENCES.md](../commit-changes/PUBLIC-REFERENCES.md) says: the integration branch by what the whole spec does.
 
 ## 4. Build the frontier
 

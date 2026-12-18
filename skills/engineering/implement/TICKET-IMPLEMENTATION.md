@@ -19,7 +19,7 @@ A ticket builds on the work of the tickets that block it. A blocker is done when
 - Every open blocker has an open PR, and all those PRs share one head branch: propose stacking on that branch, and ask the user whether to continue. Stop when they decline.
 - Open blockers on different branches: stop, and tell the user they cannot be stacked.
 
-Unless you are already on a branch made for this ticket, create one from the base.
+Unless you are already on a branch made for this ticket, create one from the base, named as [PUBLIC-REFERENCES.md](../commit-changes/PUBLIC-REFERENCES.md) says.
 
 Done when you are on a branch for the ticket whose base holds every blocker's work.
 

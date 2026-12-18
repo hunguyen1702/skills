@@ -20,9 +20,10 @@ Group the changes that belong to the task you were given into commits that a rev
 Use Conventional Commits in English: `<type>(<scope>): <imperative summary>`.
 
 - **Subject**: leave out what the scope already says. Write `fix(auth): refresh expired tokens`, not `fix(auth): fix auth token refresh`.
-- **Body**: write one only when the subject leaves out something a future reader needs: a non-obvious why, migration notes, or linked issues. Breaking changes, security fixes, data migrations, and reverts always get a body, because future debuggers need the context there most.
+- **Body**: write one only when the subject leaves out something a future reader needs: a non-obvious why, or migration notes. Breaking changes, security fixes, data migrations, and reverts always get a body, because future debuggers need the context there most.
 - **Breaking change**: add a `BREAKING CHANGE:` footer that says who must migrate, by when, and what the old path does after that date.
 - **Wording**: write statements that stay true after later commits land. Describe the change directly, without narrator words ("This commit", "I", "we") or time words ("now", "currently").
+- **References**: name the work and its sources as [PUBLIC-REFERENCES.md](PUBLIC-REFERENCES.md) says.
 - **Credit**: credit people with trailers such as `Co-authored-by`, not with prose in the body.
 
 ```

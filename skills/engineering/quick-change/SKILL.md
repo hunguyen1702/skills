@@ -23,7 +23,7 @@ Done when the criteria are stated and no reading of the request is left open.
 
 ## 3. Branch
 
-Create a new branch from `--base`, or from the default branch when none is given, so the change ships on its own and never mixes with work in progress. Record the commit the branch starts from: it is the fixed point every review round diffs against.
+Create a new branch from `--base`, or from the default branch when none is given, named as [PUBLIC-REFERENCES.md](../commit-changes/PUBLIC-REFERENCES.md) says, so the change ships on its own and never mixes with work in progress. Record the commit the branch starts from: it is the fixed point every review round diffs against.
 
 Done when you are on the new branch and hold its starting commit.
 
