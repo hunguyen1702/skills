@@ -1,0 +1,5 @@
+interface:
+  display_name: "Test Writing Principles"
+  short_description: "Principles for writing tests in any language and framework"
+policy:
+  allow_implicit_invocation: true
